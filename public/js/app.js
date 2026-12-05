@@ -643,7 +643,7 @@ function attachPopoverNav(popover, fieldName) {
   navRow.className = 'popover-nav-row';
   const total = POPOVER_ORDER.length;
   navRow.innerHTML = `
-    <button class="popover-nav-arrow popover-nav-prev" aria-label="Previous field" type="button">&larr; Back</button>
+    <button class="popover-nav-arrow popover-nav-prev" aria-label="Back to the previous field" type="button">&larr; Back</button>
     <span class="popover-nav-position" aria-hidden="true">${idx + 1} of ${total}</span>
     <button class="popover-nav-arrow popover-nav-next" aria-label="Next field" type="button">Next &rarr;</button>
   `;
@@ -780,6 +780,17 @@ function positionPopover(popover, targetEl) {
   popover.style.left = left + 'px';
   popover.style.top = top + 'px';
   popover.dataset.arrow = arrowSide;
+  if (arrowSide !== 'none') {
+    // Keep the arrow level with the field even when the popover was moved to
+    // stay on screen, but inside the popover's straight edge (clear of the
+    // rounded corners).
+    const border = parseFloat(getComputedStyle(popover).borderTopWidth) || 0;
+    const fieldCentre = fieldRect.top + fieldRect.height / 2;
+    const edgeClearance = 22;
+    const arrowY = Math.max(edgeClearance,
+      Math.min(fieldCentre - top - border, popHeight - 2 * border - edgeClearance));
+    popover.style.setProperty('--arrow-y', arrowY + 'px');
+  }
 
   // If popover is below the fold, scroll it into view
   if (arrowSide === 'none') {

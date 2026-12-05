@@ -156,6 +156,7 @@ body {
   letter-spacing: 0.5px;
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
   color: var(--text-disabled);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -374,47 +375,49 @@ body:has(.popover.visible) .edit-hint {
   transform: translateY(0);
 }
 
-/* Popover arrow — left-pointing (popover is to the right of badge) */
+/* Popover arrow. --arrow-y is the arrow's centre, measured from the top of
+   the popover's padding box; positionPopover() sets it level with the field,
+   so the arrow keeps pointing at the field when the popover is held on screen. */
 .popover[data-arrow="left"]::before {
   content: '';
   position: absolute;
   left: -10px;
-  top: 26px;
+  top: calc(var(--arrow-y, 36px) - 10px);
   width: 0; height: 0;
   border-top: 10px solid transparent;
   border-bottom: 10px solid transparent;
-  border-right: 10px solid #5B8DEF;
+  border-right: 10px solid var(--accent-blue);
 }
 .popover[data-arrow="left"]::after {
   content: '';
   position: absolute;
   left: -6px;
-  top: 28px;
+  top: calc(var(--arrow-y, 36px) - 8px);
   width: 0; height: 0;
   border-top: 8px solid transparent;
   border-bottom: 8px solid transparent;
-  border-right: 8px solid #2A2A32;
+  border-right: 8px solid var(--surface-card);
 }
 /* Right-pointing arrow (popover is to the left of badge) */
 .popover[data-arrow="right"]::before {
   content: '';
   position: absolute;
   right: -10px;
-  top: 26px;
+  top: calc(var(--arrow-y, 36px) - 10px);
   width: 0; height: 0;
   border-top: 10px solid transparent;
   border-bottom: 10px solid transparent;
-  border-left: 10px solid #5B8DEF;
+  border-left: 10px solid var(--accent-blue);
 }
 .popover[data-arrow="right"]::after {
   content: '';
   position: absolute;
   right: -6px;
-  top: 28px;
+  top: calc(var(--arrow-y, 36px) - 8px);
   width: 0; height: 0;
   border-top: 8px solid transparent;
   border-bottom: 8px solid transparent;
-  border-left: 8px solid #2A2A32;
+  border-left: 8px solid var(--surface-card);
 }
 
 .popover-header {
@@ -713,7 +716,7 @@ body:has(.popover.visible) .edit-hint {
 }
 .popover-nav-position {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-disabled);
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -1813,7 +1816,6 @@ body:has(.popover.visible) .edit-hint {
   .app-nav-link {
     padding: 10px 12px;
     font-size: 12px;
-    white-space: nowrap;
   }
 
   .badge-status-pill {

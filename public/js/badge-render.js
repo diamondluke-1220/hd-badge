@@ -181,6 +181,25 @@ function autoShrink(el, minFontSize) {
   }
 }
 
+// Shrinks the access sticker's text until the whole pill fits inside the
+// badge's content column, the same width the name shrinks to. Preset labels
+// fit at full size; only a long typed-in label gets smaller.
+function fitAccessSticker(el) {
+  if (!el) return;
+  el.style.fontSize = '';
+  const content = el.closest('.content');
+  if (!content) return;
+  const contentStyle = getComputedStyle(content);
+  const maxWidth = content.clientWidth
+    - parseFloat(contentStyle.paddingLeft) - parseFloat(contentStyle.paddingRight);
+  const minSize = 24;
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.offsetWidth > maxWidth && size > minSize) {
+    size -= 2;
+    el.style.fontSize = size + 'px';
+  }
+}
+
 // Update all badge fields
 function updateBadge(data) {
   const { name, department, title, song, photoUrl, waveStyle } = data;
@@ -237,6 +256,7 @@ function updateBadge(data) {
   if (ab) {
     ab.textContent = accessLabel;
     ab.className = 'access-badge ' + accessCss;
+    fitAccessSticker(ab);
   }
 
   // Waveform
