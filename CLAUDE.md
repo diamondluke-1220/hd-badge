@@ -69,6 +69,13 @@
 
 ---
 
+## Design Rules
+
+1. **`docs/DESIGN.md` is the look.** Read it before any UI change and use its tokens. A value it lacks goes into the guide in the same commit; a fix to something under its Known Drift removes that entry.
+2. **Lint the guide after editing it:** `bunx @google/design.md lint docs/DESIGN.md` must report 0 errors.
+
+---
+
 ## Security Checklist for New Features
 
 Before committing any new feature, verify:
