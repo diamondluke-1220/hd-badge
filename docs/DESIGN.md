@@ -1210,6 +1210,29 @@ Motion is short and functional; the app is used at a merch table and on a projec
 - Don't touch the keycap header, binary strip, fine print or the navy/white structure of the badge for styling reasons; they are the identity of the card and are tied to the print passes.
 - Don't build on `game.html` or `game.css`.
 
+## Consistency Checks
+
+### Colour ratchet
+
+`bun run lint:style` runs stylelint (config `.stylelintrc.json`) over `public/css/*.css` and the `<style>` blocks of `public/*.html`, counts its warnings per file, and compares them with `tests/style-baseline.json`. CI runs it after Lint. It counts two kinds:
+
+- **`colour`**: a colour written as a literal (hex, `rgb()`/`rgba()`, `hsl()`/`hsla()` and the other colour functions, or a CSS named colour such as `white`) instead of a `var(--...)` token. The rule is `hdbadge/no-raw-colour` in `scripts/stylelint/no-raw-colour.js`. Literals are allowed in custom properties declared directly in `:root` (the token block in `app.css`), and `transparent` and `currentColor` are allowed everywhere. Badge artwork is content, not chrome, so it is exempt: by file `badge.css`, `badge-back.html` and `k-calibration.html` (the badge and its print templates), `arcade.css`, `rack.css`, `reviewboard.css` and `flap-base.css` (the themed views' own palettes) and the legacy `game.css`; by selector the access picker's sticker colours (`.card.card-access-*`) and editor-only badge tweaks (`#badgePreviewArea ...`).
+- **`font-px`**: a `font-size` or `font` shorthand in px, in every file, the exempt ones included.
+
+`style=""` attributes are not checked.
+
+The baseline only moves down:
+
+- A file whose count grows fails the check. Run `bunx stylelint <file>` to see every line, find the one you added, and use a token instead.
+- A file whose count falls fails too, with a message to lower the baseline. Run `STYLE_UPDATE=1 bun run lint:style` and commit `tests/style-baseline.json` with the fix.
+- A new colour token goes into the `:root` block in `app.css` and into the Colors section above in the same commit.
+
+### Component gallery
+
+`/gallery.html` (`public/gallery.html`) shows every shared chrome piece in each state it has: default, hover, focus, pressed or selected, disabled and error. It loads `app.css`, `admin.css` and `badge.css` and uses the class names the app's scripts build, so it shows what the real CSS draws. Its own `<style>` only lays the page out and takes floating pieces (popover, toasts, modal, open menu) out of fixed positioning. It is marked `noindex` and no page links to it.
+
+Hover and focus cannot be shown at rest, so those cells carry `data-force="hover"` (or `focus`, `focus-visible`, `active`). `tests/e2e/gallery.pw.ts` forces them through the browser's DevTools protocol and saves one full-page screenshot per theme to `test-results/gallery/gallery-<theme>.png` (`bunx playwright test gallery`). The app has one theme, Dark; a new theme is one more entry in the spec's `THEMES` list. A new shared component, or a new state of one, gets a cell in the gallery in the same commit.
+
 ## Known Drift
 
 Places where the shipped code uses a value other than the token above. Nothing here has been changed; each row names the suggested token for the next cleanup pass. Line numbers are for `public/css/app.css` unless another file is named.
@@ -1263,6 +1286,8 @@ Places where the shipped code uses a value other than the token above. Nothing h
 | White on `primary` is 3.82:1; on `primary-hover` 2.58:1 | `.btn-primary` at 16px and the skip link at 14px, both below the 18.66px bold large-text size | darker fill or larger label |
 | `text-disabled` on `surface-base` is 4.44:1 | idle nav links | `text-muted` |
 | White on access fill under 3:1 (kept) | `paper-jam` 2.94:1, `dive` 2.77:1 | none: the sticker colours are badge art; both stay in the axe baseline |
+| No disabled style on `.btn` | a disabled `.btn-primary` looks enabled (seen in the component gallery) | `opacity` and `cursor: not-allowed`, as `.fab-submit:disabled` does |
+| Selected check mark overlaps the duration | `.card.card-song.selected` (`::after` over `.card-meta`) | right padding on selected song cards |
 
 ### Lint notes
 

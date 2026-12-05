@@ -119,6 +119,7 @@ bun run test:api      # API integration tests only
 bun run test:db       # DB unit tests only
 bun run test:e2e      # Playwright E2E tests (starts its own server on 3333)
 bun run lint          # Grep-based lint checks
+bun run lint:style    # Colour and px-font ratchet (docs/DESIGN.md § Consistency Checks); STYLE_UPDATE=1 lowers the baseline
 bun run typecheck     # tsc --noEmit; CI runs it
 bun scripts/transpile-fingerprint.ts   # hash of each file's transpiled code, for proving a comments-only change
 bun run scripts/fight-sim.ts [count]  # Arcade fight Monte Carlo simulator (default 10k)
