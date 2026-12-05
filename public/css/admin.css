@@ -282,6 +282,7 @@
   opacity: 0.5;
 }
 .badge-id {
+  white-space: nowrap;
   font-family: 'JetBrains Mono', monospace;
   color: var(--text-primary);
   font-size: 14px;
@@ -297,29 +298,29 @@
   font-size: 12px;
   color: var(--text-muted);
 }
-.status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-right: 4px;
-  vertical-align: middle;
+/* Status column: one text tag per state, so no state is told by colour alone. */
+.status-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
-.status-dot.green { background: var(--accent-green); }
-.status-dot.red { background: #DC2626; }
-.status-dot.blue { background: #3B82F6; }
-.status-dot.yellow { background: #F59E0B; }
-.status-dot.gray { background: #6B7280; }
-.status-visible { color: #44BB66; font-size: 11px; }
-.status-hidden { color: #DC2626; font-size: 11px; }
-.status-band {
-  background: #3D2F00;
-  color: #FFCC00;
+.status-tag {
   padding: 1px 6px;
-  border-radius: 3px;
-  font-size: 10px;
-  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
+.status-tag-visible { color: var(--accent-green); border-color: rgba(34,197,94,0.4); }
+.status-tag-hidden  { color: var(--text-muted); }
+.status-tag-paid    { color: var(--accent-green); border-color: var(--accent-green); background: rgba(34,197,94,0.12); }
+.status-tag-printed { color: var(--accent-blue-hover); border-color: var(--accent-blue); }
+.status-tag-flagged { color: var(--warning); border-color: var(--warning); }
+.status-tag-band    { color: var(--accent-gold); border-color: var(--accent-gold); background: rgba(212,168,67,0.12); }
 
 /* ==========================================================
    6. BADGE PREVIEW MODAL
@@ -396,37 +397,26 @@
   outline-offset: 2px;
 }
 .btn-action.btn-danger:hover {
-  border-color: #DC2626;
-  color: #DC2626;
+  border-color: var(--danger-text);
+  color: var(--danger-text);
+}
+/* Delete stands apart from the row's other actions: a gap and red text. */
+.btn-action.btn-delete {
+  margin-left: 10px;
+  border-color: rgba(220,38,38,0.5);
+  color: var(--danger-text);
 }
 .btn-action.btn-paid {
   border-color: var(--accent-green);
   color: var(--accent-green);
 }
 .btn-action.btn-printed {
-  border-color: #3B82F6;
-  color: #3B82F6;
-}
-.status-paid {
-  color: var(--accent-green);
-  font-size: 13px;
-}
-.status-unpaid {
-  color: var(--text-muted);
-  font-size: 13px;
-}
-.status-printed {
-  color: #3B82F6;
-  font-size: 13px;
-}
-.status-flagged {
-  color: #F59E0B;
-  font-size: 13px;
-  font-weight: 600;
+  border-color: var(--accent-blue);
+  color: var(--accent-blue-hover);
 }
 .btn-action.btn-flagged {
-  border-color: #F59E0B;
-  color: #F59E0B;
+  border-color: var(--warning);
+  color: var(--warning);
 }
 
 /* ==========================================================

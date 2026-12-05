@@ -52,18 +52,18 @@
 
   <div class="filters-bar">
     <input class="filter-input" id="searchInput" type="text" placeholder="Search by name, ID, or department...">
-    <select class="filter-select" id="divisionFilter">
+    <select class="filter-select" id="divisionFilter" aria-label="Filter by division">
       <option value="">All Divisions</option>
     </select>
-    <select class="filter-select" id="deptFilter">
+    <select class="filter-select" id="deptFilter" aria-label="Filter by department">
       <option value="">All Departments</option>
     </select>
-    <select class="filter-select" id="photoFilter">
+    <select class="filter-select" id="photoFilter" aria-label="Filter by photo">
       <option value="">All Photos</option>
       <option value="1">With Photo</option>
       <option value="0">No Photo</option>
     </select>
-    <select class="filter-select" id="statusFilter">
+    <select class="filter-select" id="statusFilter" aria-label="Filter by status">
       <option value="">All Statuses</option>
       <option value="unpaid">Unpaid</option>
       <option value="paid">Paid</option>
@@ -374,18 +374,17 @@ function renderTable(badges) {
     const date = b.createdAt ? new Date(b.createdAt).toLocaleDateString() : '—';
     const rowClass = b.isVisible ? '' : 'row-hidden';
 
-    // Status dots: visibility, paid, printed, flagged
-    let statusDots = '';
-    statusDots += b.isVisible
-      ? '<span class="status-dot green" title="Visible"></span>'
-      : '<span class="status-dot red" title="Hidden"></span>';
-    if (b.isPaid) statusDots += '<span class="status-dot green" title="Paid"></span>';
-    if (b.isPrinted) statusDots += '<span class="status-dot blue" title="Printed"></span>';
-    if (b.isFlagged) statusDots += '<span class="status-dot yellow" title="Flagged"></span>';
-    if (b.isBandMember) statusDots += ' <span class="status-band">BAND</span>';
+    // Status as text tags, so no state is told by colour alone
+    let statusTags = b.isVisible
+      ? '<span class="status-tag status-tag-visible">Visible</span>'
+      : '<span class="status-tag status-tag-hidden">Hidden</span>';
+    if (b.isPaid) statusTags += '<span class="status-tag status-tag-paid">Paid</span>';
+    if (b.isPrinted) statusTags += '<span class="status-tag status-tag-printed">Printed</span>';
+    if (b.isFlagged) statusTags += '<span class="status-tag status-tag-flagged">Flagged</span>';
+    if (b.isBandMember) statusTags += '<span class="status-tag status-tag-band">Band</span>';
 
     const hideLabel = b.isVisible ? 'Hide' : 'Show';
-    const paidLabel = b.isPaid ? 'Unpay' : '$';
+    const paidLabel = b.isPaid ? 'Unpay' : 'Mark paid';
     const printedLabel = b.isPrinted ? 'Unprint' : 'Print';
     const flagLabel = b.isFlagged ? 'Unflag' : 'Flag';
 
@@ -394,16 +393,16 @@ function renderTable(badges) {
       <td><span class="badge-name">${esc(b.name)}</span></td>
       <td><span class="badge-dept">${esc(b.department)}</span></td>
       <td><span class="badge-title-cell">${esc(b.title)}</span></td>
-      <td>${statusDots}</td>
+      <td><span class="status-tags">${statusTags}</span></td>
       <td>${date}</td>
       <td class="actions-cell">
-        <button class="btn-action" onclick="showPreview('${b.employeeId}', ${esc(JSON.stringify(b.name || ''))})" title="Preview badge">&#128065;</button>
-        <button class="btn-action" onclick="uploadPhoto('${b.employeeId}')" title="Upload photo">&#128247;</button>
-        <button class="btn-action${b.isPaid ? ' btn-paid' : ''}" onclick="togglePaid('${b.employeeId}')" title="${paidLabel}">${paidLabel}</button>
-        <button class="btn-action${b.isPrinted ? ' btn-printed' : ''}" onclick="togglePrinted('${b.employeeId}')" title="${printedLabel}">${printedLabel}</button>
-        <button class="btn-action${b.isFlagged ? ' btn-flagged' : ''}" onclick="toggleFlag('${b.employeeId}')" title="${flagLabel}">${flagLabel}</button>
-        <button class="btn-action" onclick="toggleHide('${b.employeeId}')" title="${hideLabel}">${hideLabel}</button>
-        <button class="btn-action btn-danger" onclick="confirmDelete('${b.employeeId}', ${esc(JSON.stringify(b.name || ''))})" title="Delete">&times;</button>
+        <button class="btn-action" onclick="showPreview('${b.employeeId}', ${esc(JSON.stringify(b.name || ''))})">Preview</button>
+        <button class="btn-action" onclick="uploadPhoto('${b.employeeId}')">Photo</button>
+        <button class="btn-action${b.isPaid ? ' btn-paid' : ''}" onclick="togglePaid('${b.employeeId}')">${paidLabel}</button>
+        <button class="btn-action${b.isPrinted ? ' btn-printed' : ''}" onclick="togglePrinted('${b.employeeId}')">${printedLabel}</button>
+        <button class="btn-action${b.isFlagged ? ' btn-flagged' : ''}" onclick="toggleFlag('${b.employeeId}')">${flagLabel}</button>
+        <button class="btn-action" onclick="toggleHide('${b.employeeId}')">${hideLabel}</button>
+        <button class="btn-action btn-danger btn-delete" onclick="confirmDelete('${b.employeeId}', ${esc(JSON.stringify(b.name || ''))})">Delete</button>
       </td>
     </tr>`;
   }).join('');

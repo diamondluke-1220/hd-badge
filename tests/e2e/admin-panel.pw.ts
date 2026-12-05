@@ -62,12 +62,12 @@ test.describe('Admin Panel escaping', () => {
     }));
 
     await page.goto('/admin');
-    await page.locator('button[title="Preview badge"]').first().click();
+    await page.getByRole('button', { name: 'Preview', exact: true }).first().click();
     expect(await page.evaluate(() => (window as any).PWNED)).toBeUndefined();
     await expect(page.locator('#previewModal')).toContainText(breakout);
     await page.evaluate(() => document.getElementById('previewModal')?.remove());
 
-    await page.locator('button[title="Delete"]').first().click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).first().click();
     await expect(page.locator('.confirm-overlay .delete-name')).toHaveText(breakout);
     expect(await page.evaluate(() => (window as any).PWNED)).toBeUndefined();
   });
