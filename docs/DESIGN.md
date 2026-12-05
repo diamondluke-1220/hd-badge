@@ -66,7 +66,7 @@ colors:
   badge-caption-plate: "rgba(255,255,255,0.92)"
   # Badge access levels (sticker fill; text is always white)
   access-all-access: "#1B6B2A"
-  access-paper-jam: "#CA8A04"
+  access-paper-jam: "#BF8203"
   access-reset: "#0891B2"
   access-bsod: "#2563EB"
   access-gossip: "#0D9488"
@@ -77,7 +77,7 @@ colors:
   access-trust-fall: "#EA580C"
   access-pit: "#DC2626"
   access-shred: "#7C3AED"
-  access-dive: "#0EA5E9"
+  access-dive: "#0B98D6"
   access-fast-track: "#D97706"
   access-corner-office: "#1E40AF"
   access-thought-leader: "#14532D"
@@ -931,7 +931,7 @@ The badge is a white card with a navy header band. Its colours are print colours
 | `badge-binary-shadow` | rgba(26,32,44,0.35) | Offset shadow copy of the binary strip |
 | `badge-caption-plate` | rgba(255,255,255,0.92) | Plate behind the caption line |
 
-The editor placeholder text "404 Photo Not Found" (Inter 28px, #8899AA) appears only in the live editor; the server render swaps in `placeholder-photo.png`.
+The editor placeholder text "404 Photo Not Found" (Inter 28px, #5A6A7A, 5.0:1 on `badge-photo-empty`) appears only in the live editor; the server render swaps in `placeholder-photo.png`.
 
 ### Access levels
 
@@ -940,7 +940,7 @@ The access sticker is the only strongly coloured element on the badge. Each leve
 | Level | Class | Fill |
 |---|---|---|
 | ALL ACCESS (band members only) | `all-access` | #1B6B2A |
-| PAPER JAM CLEARANCE | `paper-jam` | #CA8A04 |
+| PAPER JAM CLEARANCE | `paper-jam` | #BF8203 |
 | RESET AUTHORIZED | `reset` | #0891B2 |
 | BSOD CERTIFIED | `bsod` | #2563EB |
 | GOSSIP CHANNEL OPEN | `gossip` | #0D9488 |
@@ -951,7 +951,7 @@ The access sticker is the only strongly coloured element on the badge. Each leve
 | TRUST FALL EXEMPT | `trust-fall` | #EA580C |
 | PIT APPROVED | `pit` | #DC2626 |
 | SHRED CERTIFIED | `shred` | #7C3AED |
-| STAGE DIVE AUTHORIZED | `dive` | #0EA5E9 |
+| STAGE DIVE AUTHORIZED | `dive` | #0B98D6 |
 | FAST TRACK PROMOTED | `fast-track` | #D97706 |
 | CORNER OFFICE APPROVED | `corner-office` | #1E40AF |
 | THOUGHT LEADER CERTIFIED | `thought-leader` | #14532D |
@@ -960,7 +960,7 @@ The access sticker is the only strongly coloured element on the badge. Each leve
 | PENDING REVIEW (default) | `pending` | #64748B |
 | Custom text | `custom` | #1E3A5F |
 
-At sticker size the text is large text, so the WCAG AA target is 3:1. Every fill except `paper-jam` (2.94:1) and `dive` (2.77:1) meets it.
+At sticker size the text is large text, so the WCAG AA target is 3:1, and every fill meets it; the two closest are `dive` (3.24:1) and `paper-jam` (3.28:1).
 
 The list of levels lives in `ACCESS_LEVELS` in `public/js/badge-render.js`; a new level needs an entry there, a `.access-badge.<class>` rule in `badge.css`, and a `.card-access-<class>` rule in `app.css`.
 
@@ -1158,6 +1158,7 @@ The badge has its own radii at print scale: card 75px (the server masks the PNG 
 - **Toast** (`showToast(message, type, duration, action)`): top-centre, `md` radius, success on `accent-green-dark`, error on `error-fill`, or info on `surface-card` with a 1px `border`, white Inter 14px. A toast can carry one action button (`toast-action`, at least 44px tall), such as Undo after `sudo randomize`. The admin dashboard uses `.admin-toast` (top-right, success / error / info). Toasts replace browser `alert()` everywhere.
 - **Modals**: dark overlay (`rgba(0,0,0,0.85)` to `0.9`), `surface-card` panel with 2px `border` and `md` radius, mono uppercase header strip.
 - **Boot sequence and onboarding terminal**: first-visit "corporate intranet" boot on `terminal-black` with green mono text, grey labels, gold warnings and blue values, plus a skip hint. The onboarding terminal adds a scan-line sweep over the new badge.
+- **Table tent** (`table-tent.html`): a printable 5x7 orientation card with its own styles. Its grey text is #767676 on white (4.54:1, the lightest grey that meets AA there) and #5F5F5F for the page labels on the #E8E4DF backdrop; on the `badge-navy-deep` back, text is white at 0.5 opacity or more.
 - **404 incident report**: a form-style card with a gold mono header, label/value rows, a severity field in green and a status field in amber, and a gold "return" button with 2px corners.
 - **Loading overlay**: `rgba(28,28,34,0.95)` with a 40px spinner (`border` ring, `primary` top edge).
 
@@ -1223,7 +1224,7 @@ Places where the shipped code uses a value other than the token above. Nothing h
 | `#F1F5F9` | division header text, donut count, newest hire, most-requested song (1062, 2784, 2825, 2877) | `text-primary` |
 | `#CBD5E1` | donut legend (2764) | `text-secondary` |
 | `#93C5FD` | stats card label (2802) | `accent-blue-hover` |
-| `#6b7280` | terminal prompt, boot label, `kbd` (2384, 2518, 3061) | `text-disabled` |
+| `#6b7280` | terminal prompt, `kbd` (2384, 3061) | `text-disabled` |
 | `#FFC134`, `#F59E0B` | ticker and terminal "new"/warn (2347, 2393); the incident status (2629) | `warning` for warnings, `accent-gold` for highlights |
 | `#22C55E` vs `#16A34A` | badge status dot: set from JS (`public/js/badge-render.js` 124) and in `badge.css` (295) | `badge-status-live` in one place |
 
@@ -1261,7 +1262,6 @@ Places where the shipped code uses a value other than the token above. Nothing h
 | White on `danger-hover` is 3.76:1 | `.btn-danger:hover`, admin confirm hover | keep `danger` on hover and change the border or shadow instead |
 | White on `primary` is 3.82:1; on `primary-hover` 2.58:1 | `.btn-primary` at 16px and the skip link at 14px, both below the 18.66px bold large-text size | darker fill or larger label |
 | `text-disabled` on `surface-base` is 4.44:1 | idle nav links | `text-muted` |
-| White on access fill under 3:1 | `paper-jam` 2.94:1, `dive` 2.77:1 (sticker text is 44px at print scale, about 18px on screen) | darker fills, checked against the colour-pass print |
 
 ### Lint notes
 
@@ -1269,5 +1269,5 @@ Places where the shipped code uses a value other than the token above. Nothing h
 
 - Four are false positives from translucent colours, which the linter compares without blending them onto the surface below: the keycap letters on the keycap face, and `accent-blue-hover` text on `accent-blue-tint` in `nav-link-active`, `choice-card-selected` and `department-pill-active`. Blended onto the navy stripe and `surface-base`, both pairs pass.
 - `badge-status-dot` (3.30:1) is a coloured dot, not text; it passes the 3:1 rule for graphics.
-- Seven access stickers (`paper-jam`, `reset`, `gossip`, `overtime`, `trust-fall`, `dive`, `fast-track`) sit below 4.5:1. At 44px Barlow 800 the sticker is large text, where AA asks for 3:1; five of them meet that, and `paper-jam` and `dive` do not (listed above).
+- Seven access stickers (`paper-jam`, `reset`, `gossip`, `overtime`, `trust-fall`, `dive`, `fast-track`) sit below 4.5:1. At 44px Barlow 800 the sticker is large text, where AA asks for 3:1, and all seven meet that.
 - The rest (`nav-link`, `button-primary`, `button-primary-hover`, `skip-link`, `button-danger-hover`) are real shortfalls in the shipped colours and are listed in the table above. The tokens record what the code does; fix the code, then the token.

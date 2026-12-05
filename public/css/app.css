@@ -566,7 +566,7 @@ body:has(.popover.visible) .edit-hint {
 
 /* Access level card color accents (left border) */
 .card.card-access-all-access     { border-left: 5px solid #1B6B2A; }
-.card.card-access-paper-jam      { border-left: 5px solid #CA8A04; }
+.card.card-access-paper-jam      { border-left: 5px solid #BF8203; }
 .card.card-access-reset          { border-left: 5px solid #0891B2; }
 .card.card-access-bsod           { border-left: 5px solid #2563EB; }
 .card.card-access-gossip         { border-left: 5px solid #0D9488; }
@@ -577,7 +577,7 @@ body:has(.popover.visible) .edit-hint {
 .card.card-access-trust-fall     { border-left: 5px solid #EA580C; }
 .card.card-access-pit            { border-left: 5px solid #DC2626; }
 .card.card-access-shred          { border-left: 5px solid #7C3AED; }
-.card.card-access-dive           { border-left: 5px solid #0EA5E9; }
+.card.card-access-dive           { border-left: 5px solid #0B98D6; }
 .card.card-access-fast-track     { border-left: 5px solid #D97706; }
 .card.card-access-corner-office  { border-left: 5px solid #1E40AF; }
 .card.card-access-thought-leader { border-left: 5px solid #14532D; }
@@ -2515,7 +2515,7 @@ body:has(.popover.visible) .edit-hint {
   transform: translateY(0);
 }
 .boot-line .boot-label {
-  color: #6b7280;
+  color: var(--text-disabled);
 }
 .boot-line .boot-value {
   color: #e5e7eb;
