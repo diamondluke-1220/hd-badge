@@ -16,10 +16,12 @@ Built for merch tables — runs on a tablet or laptop at shows, optionally behin
 - 11 departments, 17 job titles, 19 access levels, 13 captions
 - Song waveform "barcodes" generated from real audio RMS data (14 songs)
 - Photo upload with crop tool, auto-shrink text for long names/titles
-- "sudo randomize" button for instant random badges
+- "sudo randomize" button for instant random badges, with an Undo in the toast that follows
 - "Join the Org" submit button — server assigns unique employee ID (HD-XXXXX)
 - Badge edit — returning users auto-load their badge, submit updates in place (same ID)
-- Nav pill with employee ID, download arrow, and remove button
+- Nav pill with employee ID, download arrow, and a labelled Remove button (asks first)
+- Problems open the field to fix: Join with no name opens Name; a band title, department or access level is refused in its popover as it is typed and again if the server refuses it
+- On laptop screens the preview shrinks to fit the window so Join the Org is always on screen; after a save the button reads "Saved" until something changes
 - Print-ready export (`GET /api/badge/:id/print` — 600 DPI CR80, white bg, square corners)
 
 **Employee Directory**
@@ -28,10 +30,11 @@ Built for merch tables — runs on a tablet or laptop at shows, optionally behin
 - Server-side thumbnails (sharp, 320px, cached on disk) + headshots (200px, cached)
 - Server-side badge rendering via Playwright (warm page reuse for performance)
 - Four view modes with keyboard shortcuts (1/2/3/4):
-  - **Grid** [1] — default card layout with photo circles, animated odometer counter, auto-shrink text
+  - **Grid** [1] — default card layout with photo circles and an animated odometer counter; names and titles wrap to two lines, never below 11px; the visitor's own card is marked "You" and Find my badge scrolls to it
   - **Rack** [2] — dual server rack network infrastructure visualization with animated ingress routes, cable animations, connection port lighting
   - **AI Review** [3] — 10x44 split-flap text grid with AI performance reviews (78 comedy reviews, 13 styles, 20 skills), progressive reveal animation, headshot tile panel with canvas color sampling
   - **Arcade Select** [4] — fighting game character select with 36s VS cinematic, 3-act fight sequence, SNES boss portraits, ZzFX sound effects, combo counter, special moves
+  - The themed views (Rack, AI Review, Arcade) carry a Back to badge link beside the view menu
 
 **Live Show Features**
 - Presentation mode (`/presentation`) — band intro sequence, auto-rotating views (grid → rack → arcade, 90s each), chyron ticker
@@ -43,6 +46,7 @@ Built for merch tables — runs on a tablet or laptop at shows, optionally behin
 **Admin (HR Dashboard)**
 - Bearer token auth with brute force protection (5 fails = 15min lockout), CSP headers, localhost-only option
 - Search, filters (date/division/dept/photo/status), payment/print tracking, content flagging
+- Status as text tags (Visible or Hidden, Paid, Printed, Flagged, Band); every row action has a text label, with Delete set apart in red
 - Two-tier profanity filter (hard-block hate speech, soft-flag edgy content)
 - Photo upload with auto-render (badge re-rendered immediately after upload)
 - Badge recovery — admin reissues token, generates recovery link for fans who lost their cookie (cleared storage, new device, etc.)
@@ -51,7 +55,7 @@ Built for merch tables — runs on a tablet or laptop at shows, optionally behin
 - Demo mode + presentation mode controls
 
 **Design System**
-- CSS custom properties (15 design tokens) for colors, surfaces, borders, radii
+- CSS custom properties (17 design tokens) for colors, surfaces, borders, radii
 - 4-tier text hierarchy optimized for dark backgrounds (warm, high-contrast)
 - External stylesheets for all views (admin CSS extracted from inline)
 - Responsive: horizontal-scroll nav/stats on mobile, bottom-sheet popovers
@@ -224,7 +228,7 @@ flowchart TD
         T --> U
     end
 
-    U --> V[Return employeeId + deleteToken]
+    U --> V[Return employeeId; set the hd_token cookie]
     V --> W[Client locks ID, shows nav pill + success banner]
     W --> X[SSE broadcasts 'new-badge' to org chart viewers]
 

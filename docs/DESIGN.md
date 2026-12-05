@@ -29,6 +29,7 @@ colors:
   danger: "#DC2626"
   danger-hover: "#EF4444"
   error-fill: "#991B1B"
+  danger-text: "#F87171"
   # App chrome: surfaces and text
   surface-base: "#1C1C22"
   surface-glow: "#1F2030"
@@ -138,6 +139,10 @@ typography:
     fontSize: 12px
     fontWeight: 800
     letterSpacing: 0.5px
+  grid-title:
+    fontFamily: "Inter, sans-serif"
+    fontSize: 11px
+    fontWeight: 500
   nav:
     fontFamily: "Inter, -apple-system, sans-serif"
     fontSize: 14px
@@ -601,6 +606,18 @@ components:
     typography: "{typography.data-mono}"
     rounded: "{rounded.pill}"
     padding: 14px 22px
+  fab-submit-saved:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.text-muted}"
+    typography: "{typography.button-lg}"
+    rounded: "{rounded.pill}"
+    padding: 16px 28px
+  badge-remove-button:
+    backgroundColor: "{colors.surface-base}"
+    textColor: "{colors.danger-text}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: 4px 10px
 
   # ---- App chrome: editor popover ----
   popover:
@@ -656,8 +673,12 @@ components:
     typography: "{typography.label-mono}"
   char-count-full:
     backgroundColor: "{colors.surface-card}"
-    textColor: "{colors.danger}"
+    textColor: "{colors.danger-text}"
     typography: "{typography.label-mono}"
+  field-problem:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.danger-text}"
+    typography: "{typography.body-sm}"
 
   # ---- App chrome: directory ----
   directory-card:
@@ -688,6 +709,24 @@ components:
     textColor: "{colors.text-primary}"
     typography: "{typography.data-mono}"
     height: 36px
+  find-own-button:
+    backgroundColor: "{colors.surface-base}"
+    textColor: "{colors.accent-blue-hover}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.pill}"
+    padding: 8px 18px
+  own-badge-tag:
+    backgroundColor: "{colors.terminal-black}"
+    textColor: "{colors.accent-blue-hover}"
+    typography: "{typography.label-mono}"
+    rounded: "{rounded.sm}"
+    padding: 2px 6px
+  view-back-link:
+    backgroundColor: "{colors.terminal-black}"
+    textColor: "{colors.text-primary}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: 6px 14px
 
   # ---- App chrome: feedback ----
   toast-success:
@@ -702,6 +741,18 @@ components:
     typography: "{typography.body-md}"
     rounded: "{rounded.md}"
     padding: 14px 24px
+  toast-info:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.on-dark}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.md}"
+    padding: 14px 24px
+  toast-action:
+    backgroundColor: "{colors.surface-card}"
+    textColor: "{colors.accent-blue-hover}"
+    typography: "{typography.button-md}"
+    rounded: "{rounded.sm}"
+    padding: 0px 16px
   modal-card:
     backgroundColor: "{colors.surface-card}"
     textColor: "{colors.text-secondary}"
@@ -756,6 +807,42 @@ components:
     typography: "{typography.body-sm}"
     rounded: "{rounded.sm}"
     padding: 8px 20px
+  admin-delete-button:
+    backgroundColor: "{colors.surface-base}"
+    textColor: "{colors.danger-text}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
+    padding: 4px 8px
+  admin-status-visible:
+    backgroundColor: "{colors.surface-base}"
+    textColor: "{colors.accent-green}"
+    typography: "{typography.label-mono}"
+    rounded: "{rounded.sm}"
+    padding: 1px 6px
+  admin-status-hidden:
+    backgroundColor: "{colors.surface-base}"
+    textColor: "{colors.text-muted}"
+    typography: "{typography.label-mono}"
+    rounded: "{rounded.sm}"
+    padding: 1px 6px
+  admin-status-printed:
+    backgroundColor: "{colors.surface-base}"
+    textColor: "{colors.accent-blue-hover}"
+    typography: "{typography.label-mono}"
+    rounded: "{rounded.sm}"
+    padding: 1px 6px
+  admin-status-flagged:
+    backgroundColor: "{colors.surface-base}"
+    textColor: "{colors.warning}"
+    typography: "{typography.label-mono}"
+    rounded: "{rounded.sm}"
+    padding: 1px 6px
+  admin-status-band:
+    backgroundColor: "{colors.surface-base}"
+    textColor: "{colors.accent-gold}"
+    typography: "{typography.label-mono}"
+    rounded: "{rounded.sm}"
+    padding: 1px 6px
 ---
 
 # hdbadge Design System
@@ -778,7 +865,7 @@ There are two surfaces, and they follow different rules.
 
 ### In scope and out of scope
 
-- **In scope:** `badge.css`, `app.css`, `admin.css`, and the HTML pages that load them. The directory has four views picked from the view menu: Grid, Rack, AI Review and Arcade. Grid uses this system directly. Rack (`rack.css`), AI Review (`reviewboard.css` with `flap-base.css`) and Arcade (`arcade.css`) are themed views with their own palettes and fonts (a network rack, a split-flap board, a fighting-game select screen), scoped under `body.view-<mode>`. They are in scope as views, but their internal palettes are deliberately off-system and are not tokens here. A new view follows the same pattern: hide the chrome it does not need under its own body class, and keep its palette inside its own file.
+- **In scope:** `badge.css`, `app.css`, `admin.css`, and the HTML pages that load them. The directory has four views picked from the view menu: Grid, Rack, AI Review and Arcade. Grid uses this system directly. Rack (`rack.css`), AI Review (`reviewboard.css` with `flap-base.css`) and Arcade (`arcade.css`) are themed views with their own palettes and fonts (a network rack, a split-flap board, a fighting-game select screen), scoped under `body.view-<mode>`. They are in scope as views, but their internal palettes are deliberately off-system and are not tokens here. A new view follows the same pattern: hide the chrome it does not need under its own body class, and keep its palette inside its own file. The view menu and its Back to badge link stay visible in every themed view, so a fan who lands in one (the choice is remembered) can always get back to the editor.
 - **Out of scope (legacy):** `public/game.html`, `public/css/game.css` and `public/js/game-engine.js`. The `/game` route redirects to a separate game site, and no page links to `game.html`. The file is still served as a static file at `/game.html`, and it is the only page that loads a font from an outside host. Do not extend it, and do not copy its tokens (`--bg-dark`, `--gold` and so on duplicate this system under other names).
 - **Print helpers:** `badge-back.html` (card back: QR code, scan label, mirrored binary strip) and `k-calibration.html` (registration grid) are rendered by the server for admin print downloads. They follow the badge rules.
 
@@ -809,7 +896,7 @@ The app sits on a near-black charcoal with a faint blue lift at the top of the p
 
 **Green** means "approved" or "live": `accent-green` (#22C55E) for success text, headcount pulse and band-member cards; `accent-green-dark` (#1B6B2A) for the Join the Org button and success toasts, hover #22883A; `terminal-green` (#4ADE80) for terminal output, the ticker's up arrows and the newest-hire glow.
 
-**Red** is `danger` (#DC2626), hover `danger-hover` (#EF4444), with `error-fill` (#991B1B) behind white text on error toasts. Red marks destructive actions (delete, shred, remove badge, the confirm button in the admin dialog) and failures (error toast, refused sign-in, a field at its character limit). `warning` (#CA8A04) marks a field close to its limit.
+**Red** is `danger` (#DC2626), hover `danger-hover` (#EF4444), with `error-fill` (#991B1B) behind white text on error toasts. Red marks destructive actions (delete, shred, remove badge, the confirm button in the admin dialog) and failures (error toast, refused sign-in, a field at its character limit, a field problem in a popover). `danger` is a fill and border colour: as text on the dark surfaces it reads at only 2.95:1, so red text uses `danger-text` (#F87171, CSS `--danger-text`, 4.9:1 on `surface-card`). `warning` (#CA8A04, CSS `--warning`) marks a field close to its limit and a flagged badge in the dashboard.
 
 ### Badge
 
@@ -881,7 +968,7 @@ Each division in the directory has a dark diagonal gradient header (`linear-grad
 
 ### Families and faces
 
-All fonts are self-hosted woff2 files in `public/fonts/`, registered with `font-display: swap` in `badge.css` (Barlow, Inter, JetBrains Mono 600) and `app.css` (JetBrains Mono 400 and 700). No page in scope loads fonts from another host.
+All fonts are self-hosted woff2 files in `public/fonts/`, registered with `font-display: swap` in `badge.css` (Barlow, Inter, JetBrains Mono 600) and `app.css` (JetBrains Mono 400 and 700). The editor, dashboard, 404 and recovery pages load `badge.css` as well as `app.css`, so Barlow and Inter are registered there; the table tent registers its own faces. No page in scope loads fonts from another host.
 
 | Family | Faces shipped | Role |
 |---|---|---|
@@ -905,7 +992,8 @@ Only the faces above exist, so the browser maps other weights to the nearest fac
 | `button-lg` | Barlow | 16px | 700 | 2px | `.btn`, Join the Org, uppercase |
 | `button-md` | Barlow | 14px | 700 | 1.5px | Popover Done, incident button, uppercase |
 | `button-sm` | Barlow | 13px | 700 | 0 | `.btn-sm` |
-| `grid-name` | Barlow | 12px | 800 | 0.5px | Name on a directory card, uppercase |
+| `grid-name` | Barlow | 12px | 800 | 0.5px | Name on a directory card, uppercase; 11px on phones |
+| `grid-title` | Inter | 11px / 1.3 | 500 | 0 | Title on a directory card |
 | `nav` | Inter | 14px (`clamp(12px, 2.5vw, 14px)`) | 600 | 0.5px | Header nav links, view menu trigger, uppercase |
 | `body-lg` | Inter | 15px / 1.6 | 400 | 0 | Incident report description |
 | `body-md` | Inter | 14px / 1.6 | 400 | 0 | Modal text, toasts, success banner |
@@ -958,10 +1046,10 @@ Fixed positions on the 1276 x 2026 card:
 
 The editor is one centred column. The badge preview is the interface: every field on it is clickable and opens a popover anchored beside it (arrow pointing at the badge) on desktop, or a bottom sheet on phones.
 
-- Preview: `scale(0.42)` in an 860px-tall wrapper; `scale(0.26)` in 540px at 640px wide and below; `scale(0.18)` in 280px on landscape screens under 500px tall.
-- Below the preview, a centred row of pill buttons: `sudo randomize` and Join the Org.
+- Preview: on laptop and desktop screens `fitPreviewToScreen()` in `app.js` sets the scale (CSS `--preview-scale`, at most 0.42 in an 860px wrapper, at least 0.26) so the header, hint, badge and action row fit the window height and Join the Org is on screen without scrolling. `scale(0.26)` in 540px at 640px wide and below; `scale(0.18)` in 280px on landscape screens under 500px tall.
+- Below the preview, a centred row of pill buttons: `sudo randomize` and Join the Org. Once the badge is saved the main button reads Save Changes, and a muted, disabled "Saved" while nothing has changed.
 - Popover: 380px wide, 14px 18px 18px body padding, list area scrolls (max 400px) while the input, Prev/Next row and Done button stay pinned.
-- Bottom sheet (640px and below): full width, max 60dvh, rounded top corners only, a 36 x 4px grab handle, Done button full width along the bottom edge with the safe-area inset added.
+- Bottom sheet (640px and below): full width, max 60dvh, rounded top corners only, a 36 x 4px grab handle, the close button floating top-right level with the field tag (no header row of its own), and the Done button full width along the bottom edge, fully inside the sheet and at least 44px tall, with the safe-area inset added.
 
 ### Directory
 
@@ -1039,7 +1127,8 @@ The badge has its own radii at print scale: card 75px (the server masks the PNG 
 ### Editor
 
 - **Badge hover**: editable fields get an 8px `rgba(91,141,239,0.5)` outline offset 14px on hover (at badge scale). A one-time `discoverPulse` flashes the same outline over each field on first load.
-- **Edit hint**: mono uppercase line in `accent-blue`, pulsing between 0.5 and 1 opacity; hidden while a popover is open.
+- **Edit hint**: mono uppercase line that pulses from `accent-blue` up to `accent-blue-hover` and back at full opacity, so its dimmest frame still reads at 5.25:1; hidden while a popover is open.
+- **Field problem** (`.popover-problem`): one line of Inter 13px in `danger-text` under the field's input, saying what is wrong and what to do ("That title belongs to the band. Pick another one."). The input gets `aria-invalid`. Join opens the popover of the first field with a problem (no name, or a band value the editor or the server refused) instead of showing a toast.
 - **Popover** (`.popover`): `surface-card` with a 4px `accent-blue` border, `md` radius, blue-glow shadow, header with uppercase Barlow title and a 44px close button. Inside: a two-column grid of choice cards, a disclosure for custom text where presets are the expected path, a display-style input with a live character count, Prev/Next with an "X of 7" position, and a full-width Done button.
 - **Choice card** (`.card`): `surface-base`, 2px `border`, uppercase Inter 600 12px. Hover: `accent-blue` border on a 0.08 tint. Selected: `accent-blue` border, 0.15 tint, `accent-blue-hover` text and a check mark in the corner, so selection never relies on colour alone.
 - **Buttons**: `.btn` (large, `md` radius, uppercase Barlow 16px, 2px tracking) in `-primary`, `-secondary`, `-danger` and `-ghost`; `.btn-sm` for compact actions. Pill buttons (`.fab-*`) are reserved for the main editor actions.
@@ -1048,14 +1137,15 @@ The badge has its own radii at print scale: card 75px (the server masks the PNG 
 
 - **Header**: "Help Desk **LLC.**" with "LLC." in gold, a mono subline, and a gold odometer headcount that rolls digit by digit.
 - **Department filter**: pill buttons with a mono count chip; on phones a native select replaces them.
-- **Directory card** (`.badge-grid-card`): square photo (object-position 30% from the top) over a name and title, `surface-card`, `md` radius, 1px `border`. Hover lifts 2px with a blue border; band members get a green-tinted card and a green hover.
+- **Directory card** (`.badge-grid-card`): square photo (object-position 30% from the top) over a name and title, `surface-card`, `md` radius, 1px `border`. Name (`grid-name`) and title (`grid-title`) keep their size and wrap to two lines, then end in an ellipsis; they never shrink. Hover lifts 2px with a blue border; band members get a green-tinted card and a green hover. The visitor's own card has an `accent-blue` frame and a "You" tag (`own-badge-tag`) on the photo.
+- **Find my badge** (`.find-own-btn`): an outline pill under the department filter, shown only to a visitor with a badge saved in this browser. It scrolls their card to the middle of the screen and flashes its frame three times; when the card is not on the loaded page it opens the badge instead.
 - **Skeleton loading**: placeholder cards with a shimmer from #2A2A32 to #3A3A44, shown while the directory loads.
 - **Stock ticker**: fixed 36px bar at the bottom, mono 13px, scrolling company "news" with green up arrows, blue labels and gold "new" items; pauses on hover.
-- **View menu**: a dropdown with each view's icon, label, short description and keyboard key.
+- **View menu**: a dropdown with each view's icon, label, short description and keyboard key. Beside it, in every view but Grid, a **Back to badge** link (`view-back-link`) leads to the editor, because the themed views hide the header nav.
 
 ### Feedback and system screens
 
-- **Toast** (`showToast(message, type)`): top-centre, `md` radius, success on `accent-green-dark` or error on `error-fill`, white Inter 14px. The admin dashboard uses `.admin-toast` (top-right, success / error / info). Toasts replace browser `alert()` everywhere.
+- **Toast** (`showToast(message, type, duration, action)`): top-centre, `md` radius, success on `accent-green-dark`, error on `error-fill`, or info on `surface-card` with a 1px `border`, white Inter 14px. A toast can carry one action button (`toast-action`, at least 44px tall), such as Undo after `sudo randomize`. The admin dashboard uses `.admin-toast` (top-right, success / error / info). Toasts replace browser `alert()` everywhere.
 - **Modals**: dark overlay (`rgba(0,0,0,0.85)` to `0.9`), `surface-card` panel with 2px `border` and `md` radius, mono uppercase header strip.
 - **Boot sequence and onboarding terminal**: first-visit "corporate intranet" boot on `terminal-black` with green mono text, grey labels, gold warnings and blue values, plus a skip hint. The onboarding terminal adds a scan-line sweep over the new badge.
 - **404 incident report**: a form-style card with a gold mono header, label/value rows, a severity field in green and a status field in amber, and a gold "return" button with 2px corners.
@@ -1063,7 +1153,7 @@ The badge has its own radii at print scale: card 75px (the server masks the PNG 
 
 ### Admin (HR dashboard)
 
-Same tokens and fonts as the app, presented as an internal HR tool: a "Restricted Access" sign-in card (mono label in `accent-blue`, Barlow heading, `primary` button), a header with a 2px `accent-blue` underline, stat cards with Barlow 800 numbers over mono labels, filter inputs, a dense table with mono uppercase headers and mono IDs, small outline action buttons, and a print queue. Status colours: paid green, printed blue, flagged amber, band member yellow on dark brown. Destructive confirmations use a red heading and a red confirm button.
+Same tokens and fonts as the app, presented as an internal HR tool: a "Restricted Access" sign-in card (mono label in `accent-blue`, Barlow heading, `primary` button), a header with a 2px `accent-blue` underline, stat cards with Barlow 800 numbers over mono labels, filter inputs, a dense table with mono uppercase headers and mono IDs, small outline action buttons with text labels (Delete set apart by a gap and `danger-text`), and a print queue. Status is a row of mono uppercase text tags, never a colour alone: Visible (green outline), Hidden (`text-muted`), Paid (green, tinted), Printed (`accent-blue-hover`), Flagged (`warning`), Band (`accent-gold`, tinted). Destructive confirmations use a red heading and a red confirm button.
 
 ## Motion
 
@@ -1072,7 +1162,7 @@ Motion is short and functional; the app is used at a merch table and on a projec
 - **Default transition**: 150ms (`0.15s`) on colour, border and background. Larger state changes (toasts, overlays, the edit hint) use 300ms.
 - **Hover in, hover out**: directory cards and pill buttons lift 2px in 125ms ease-out; directory cards settle back in 300ms ease-out, pill buttons in 200ms.
 - **Press**: `transform: scale(0.97)` on buttons, `0.96` on pill buttons, `0.98` on directory cards, each at 50ms.
-- **Entrances**: directory cards fade up 12px over 300ms with a 40ms stagger (capped at the 20th card); a card arriving live from the server scales in over 3s; popovers rise 8px over 150ms; the view menu drops 4px over 120ms.
+- **Entrances**: directory cards fade up 12px over 300ms with a 40ms stagger (capped at the 20th card); Find my badge flashes the visitor's card frame three times over 2.4s; a card arriving live from the server scales in over 3s; popovers rise 8px over 150ms; the view menu drops 4px over 120ms.
 - **Ambient loops**: the edit hint pulse (2.5s), ticker scroll (60s, 10s on phones), terminal cursor blink (0.8s), newest-hire glow (2s), skeleton shimmer (1.5s).
 - **Page changes**: `@view-transition { navigation: auto; }` cross-fades between the editor and the directory.
 - **Reduced motion**: a global `prefers-reduced-motion: reduce` rule in `app.css` cuts every animation and transition to 0.01ms; the scan line and live-card entrance have their own off switches.
@@ -1117,28 +1207,25 @@ Places where the shipped code uses a value other than the token above. Nothing h
 
 | Value in code | Where | Suggested token |
 |---|---|---|
-| `#5B8DEF` as a filled button | `.popover-done` (716, 1738), `.wave-btn.active` (766), `.submit-success-share` (1182) | `primary` for filled buttons; keep `accent-blue` for borders and selection |
-| `#5B8DEF`, `#2A2A32` literals | popover arrows (377, 387, 398, 408) | `var(--accent-blue)`, `var(--surface-card)` |
-| `#4B7FE8` fallback in `var(--accent-blue-hover, #4B7FE8)` | `.popover-done:hover` (723); the variable is always defined, so the fallback never applies | drop the fallback |
-| `#36363F` | `.btn-sm:hover` (799) | `surface-raised` as a custom property |
-| `#e5e7eb` | ticker, terminal, boot values, incident values, donut total (2141, 2179, 2229, 2360, 2462, 2592) | `text-primary` |
-| `#F1F5F9` | division header text, donut count, newest hire, most-requested song (1029, 2623, 2664, 2716) | `text-primary` |
-| `#CBD5E1` | donut legend (2603) | `text-secondary` |
-| `#93C5FD` | stats card label (2641) | `accent-blue-hover` |
-| `#6b7280` | terminal prompt, boot label, `kbd` (2223, 2357, 2864) | `text-disabled` |
-| `#3B82F6` | admin "printed" status, button and dot (`admin.css` 310, 407-408, 419) | `primary` |
-| `#F59E0B`, `#FFCC00`, `#FFC134` | admin flagged status (`admin.css` 311, 423, 428-429), admin band tag (`admin.css` 317), ticker and terminal "new"/warn (2186, 2232); also `#F59E0B` for the incident status (2468) | `warning` for warnings, `accent-gold` for highlights |
-| `#44BB66` | admin "visible" status (`admin.css` 313) | `accent-green` |
-| red for a neutral state | `.status-hidden` and the red status dot titled "Hidden" (`admin.css` 309, 314; `admin.html` 381) | `text-muted` |
+| `#5B8DEF` as a filled button | `.popover-done` (735, 1894), `.wave-btn.active` (785), `.submit-success-share` (1209) | `primary` for filled buttons; keep `accent-blue` for borders and selection |
+| `#5B8DEF`, `#2A2A32` literals | popover arrows (386, 396, 407, 417) | `var(--accent-blue)`, `var(--surface-card)` |
+| `#4B7FE8` fallback in `var(--accent-blue-hover, #4B7FE8)` | `.popover-done:hover` (742); the variable is always defined, so the fallback never applies | drop the fallback |
+| `#36363F` | `.btn-sm:hover` (818) | `surface-raised` as a custom property |
+| `#e5e7eb` | ticker, terminal, boot values, incident values, donut total (2297, 2335, 2385, 2516, 2618, 2748) | `text-primary` |
+| `#F1F5F9` | division header text, donut count, newest hire, most-requested song (1056, 2779, 2820, 2872) | `text-primary` |
+| `#CBD5E1` | donut legend (2759) | `text-secondary` |
+| `#93C5FD` | stats card label (2797) | `accent-blue-hover` |
+| `#6b7280` | terminal prompt, boot label, `kbd` (2379, 2513, 3056) | `text-disabled` |
+| `#FFC134`, `#F59E0B` | ticker and terminal "new"/warn (2342, 2388); the incident status (2624) | `warning` for warnings, `accent-gold` for highlights |
 | `#22C55E` vs `#16A34A` | badge status dot: set from JS (`public/js/badge-render.js` 124) and in `badge.css` (295) | `badge-status-live` in one place |
 
 ### Typography
 
 | Value in code | Where | Suggested token |
 |---|---|---|
-| 10px text | `.card-meta` (547), `.popover-nav-position` (697), `.privacy-label` (1269), `.dept-count` (1469), `.badge-grid-title` (1587), phone `.dept-filter-btn` (1806), phone `.donut-legend-name` (1917), phone `.stats-card-label` (1937), `.most-requested-sub` (2689), menu `kbd` (2862); `admin.css` table header (253), `.status-band` (320), `.pq-count-badge` (808), phone `.stat-label` (897) | `label-mono` (11px) or `label-ui` (12px) |
-| 4px tracking | admin sign-in label (`admin.css` 31, 11px mono), admin header title (`admin.css` 110), directory section heading (1425) | 2px on mono, 3px on Barlow display |
-| 3px tracking on 11px mono | `.privacy-modal-header` (1251) | `label-mono` (1.5px) |
+| 10px text | `.card-meta` (556), `.popover-nav-position` (716), `.privacy-label` (1296), `.dept-count` (1543), phone `.dept-filter-btn` (1962), phone `.donut-legend-name` (2073), phone `.stats-card-label` (2093), `.most-requested-sub` (2845), menu `kbd` (3054); `admin.css` table header (253), `.pq-count-badge` (798), phone `.stat-label` (887) | `label-mono` (11px) or `label-ui` (12px) |
+| 4px tracking | admin sign-in label (`admin.css` 31, 11px mono), admin header title (`admin.css` 110), directory section heading (1499) | 2px on mono, 3px on Barlow display |
+| 3px tracking on 11px mono | `.privacy-modal-header` (1278) | `label-mono` (1.5px) |
 | Barlow 700 (renders as 800) | popover title and field tag, Done, `.btn`, `.btn-sm`, Join the Org, print FAB, loading text, incident button, custom department subheader, most-requested song, admin sign-in button | declare 800, or ship a 700 face |
 | Inter 600 (renders as 700); Inter 400 body (renders as 500) | nav, cards, option buttons and others; `body` default | declare 500 or 700 |
 | JetBrains Mono 800 (renders as 700) | `.issued-date` (`badge.css` 302), K-layer binary and fine print (`badge.css` 647, 678) | 700 |
@@ -1149,21 +1236,20 @@ Places where the shipped code uses a value other than the token above. Nothing h
 
 | Value in code | Where | Suggested token |
 |---|---|---|
-| 10px radius | admin stat card, analytics panel, print-queue card (`admin.css` 157, 512, 732) | `md` |
-| 20px radius | `.dept-filter-btn` (1448) | `pill` |
-| 8px radius | skip link bottom corners (2068), print-queue count chip (`admin.css` 810) | `sm` or `pill` |
-| 4px and 3px radius | admin action buttons (`admin.css` 377), print-queue thumbnail (`admin.css` 741), status band (`admin.css` 319), `kbd` (2867) | `sm` |
+| 10px radius | admin stat card, analytics panel, print-queue card (`admin.css` 157, 502, 722) | `md` |
+| 20px radius | `.dept-filter-btn` (1522) | `pill` |
+| 8px radius | skip link bottom corners (2224), print-queue count chip (`admin.css` 800) | `sm` or `pill` |
+| 4px and 3px radius | admin action buttons (`admin.css` 378), print-queue thumbnail (`admin.css` 731), `kbd` (3059) | `sm` |
 
 ### States and contrast
 
 | Issue | Where | Suggested fix |
 |---|---|---|
 | No styled `:focus-visible` (browser default ring shows) | `.card`, `.wave-btn`, `.privacy-opt-btn`, `.popover-close`, `.app-nav-link`, `.dept-filter-btn`, `.load-more-btn`, `.view-dropdown-trigger`, `.view-dropdown-item`, `.badge-grid-card`, `.fab-print`, `.submit-success-share`, `.submit-success-download`, `.stats-toggle-btn` | 2px `accent-blue-hover` outline, 2px offset |
-| Focus outline removed with only a faint background | `.popover-nav-arrow` (689), `.vote-banner-cta` (2990), `.vote-banner-close` (3010) | add the outline back |
+| Focus outline removed with only a faint background | `.popover-nav-arrow` (708), `.vote-banner-cta` (3182), `.vote-banner-close` (3202) | add the outline back |
 | No press state | the same controls as the first row | `scale(0.97)` at 50ms |
-| `transition: all` | 24 rules across `app.css` and `admin.css` | list the properties that change |
-| Native `confirm()` and `prompt()` dialogs | remove-badge confirm (`public/js/app.js` 1426); re-render, render and recovery-link dialogs (`admin.html` 609, 825, 1218) | the styled confirm dialog (`.confirm-overlay`) and a toast or modal with a copy button |
-| Red text on `surface-card` is 2.95:1 | `.char-count.full` (657) at 11px | lighter red on dark, or pair with a text cue |
+| `transition: all` | 23 rules across `app.css` and `admin.css` | list the properties that change |
+| Native `confirm()` and `prompt()` dialogs | remove-badge confirm (`public/js/app.js` 1674); re-render, render and recovery-link dialogs (`admin.html` 608, 824, 1217) | the styled confirm dialog (`.confirm-overlay`) and a toast or modal with a copy button |
 | White on `danger-hover` is 3.76:1 | `.btn-danger:hover`, admin confirm hover | keep `danger` on hover and change the border or shadow instead |
 | White on `primary` is 3.82:1; on `primary-hover` 2.58:1 | `.btn-primary` at 16px and the skip link at 14px, both below the 18.66px bold large-text size | darker fill or larger label |
 | White on `accent-blue` is 3.23:1 | `.popover-done` at 14px | `primary` fill (still under 4.5:1) or a darker blue |
@@ -1177,4 +1263,4 @@ Places where the shipped code uses a value other than the token above. Nothing h
 - Four are false positives from translucent colours, which the linter compares without blending them onto the surface below: the keycap letters on the keycap face, and `accent-blue-hover` text on `accent-blue-tint` in `nav-link-active`, `choice-card-selected` and `department-pill-active`. Blended onto the navy stripe and `surface-base`, both pairs pass.
 - `badge-status-dot` (3.30:1) is a coloured dot, not text; it passes the 3:1 rule for graphics.
 - Seven access stickers (`paper-jam`, `reset`, `gossip`, `overtime`, `trust-fall`, `dive`, `fast-track`) sit below 4.5:1. At 44px Barlow 800 the sticker is large text, where AA asks for 3:1; five of them meet that, and `paper-jam` and `dive` do not (listed above).
-- The rest (`nav-link`, `button-primary`, `button-primary-hover`, `skip-link`, `button-danger-hover`, `popover-done`, `char-count-full`) are real shortfalls in the shipped colours and are listed in the table above. The tokens record what the code does; fix the code, then the token.
+- The rest (`nav-link`, `button-primary`, `button-primary-hover`, `skip-link`, `button-danger-hover`, `popover-done`) are real shortfalls in the shipped colours and are listed in the table above. The tokens record what the code does; fix the code, then the token.
