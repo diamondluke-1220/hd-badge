@@ -5,10 +5,13 @@
 window.GridRenderer = {
   _container: null,
   _stats: null,
+  // The visitor's own badge ID (saved by the editor), marked on its card.
+  _ownId: null,
 
   async init(container, stats) {
     this._container = container;
     this._stats = stats;
+    this._ownId = this._readOwnId();
 
     // Org chart header
     container.innerHTML = `
@@ -20,6 +23,7 @@ window.GridRenderer = {
           </div>
           <div class="dept-filter-bar" id="deptFilterBar"></div>
         </div>
+        <button type="button" class="find-own-btn" id="findOwnBadgeBtn" hidden>Find my badge</button>
       </div>
       <div class="active-dept-heading" id="activeDeptHeading"></div>
       <div id="publicBadgeContent" aria-live="polite" aria-relevant="additions"></div>
@@ -131,6 +135,12 @@ window.GridRenderer = {
       orgHeader.appendChild(statsToggle);
     }
 
+    const findBtn = document.getElementById('findOwnBadgeBtn');
+    if (findBtn && this._ownId) {
+      findBtn.hidden = false;
+      findBtn.addEventListener('click', () => this._findOwnBadge());
+    }
+
     // Load first page
     window.HD.state.publicOrgPage = 1;
     this._updateDeptHeading('', stats);
@@ -202,16 +212,8 @@ window.GridRenderer = {
     // Update text in place
     const nameEl = card.querySelector('.badge-grid-name');
     const titleEl = card.querySelector('.badge-grid-title');
-    if (nameEl) {
-      const namePx = this._gridFontSize(badge.name, 12, 8, [[12, 12], [18, 10], [24, 9]]);
-      nameEl.textContent = badge.name;
-      nameEl.style.fontSize = namePx + 'px';
-    }
-    if (titleEl) {
-      const titlePx = this._gridFontSize(badge.title, 10, 7, [[14, 10], [22, 9], [30, 8]]);
-      titleEl.textContent = badge.title;
-      titleEl.style.fontSize = titlePx + 'px';
-    }
+    if (nameEl) nameEl.textContent = badge.name;
+    if (titleEl) titleEl.textContent = badge.title;
 
     // Cache-bust headshot
     const img = card.querySelector('.badge-grid-avatar');
@@ -233,6 +235,7 @@ window.GridRenderer = {
     }
     this._container = null;
     this._stats = null;
+    this._ownId = null;
   },
 
   // ─── Private helpers ────────────────────────────────────
@@ -514,30 +517,59 @@ window.GridRenderer = {
     return section;
   },
 
-  _gridFontSize(text, basePx, minPx, thresholds) {
-    const len = (text || '').length;
-    for (const [maxLen, size] of thresholds) {
-      if (len <= maxLen) return size;
+  /** The employee ID the editor saved in this browser, or null. */
+  _readOwnId() {
+    try {
+      const id = JSON.parse(localStorage.getItem('hd-badge') || '{}').employeeId;
+      return typeof id === 'string' ? id : null;
+    } catch {
+      return null;
     }
-    return minPx;
+  },
+
+  /**
+   * Brings the visitor's own card on screen and flashes it. When the card is
+   * not on the loaded page (another filter, a later page), opens the badge
+   * itself instead; says so when the badge is no longer on the chart.
+   */
+  async _findOwnBadge() {
+    const id = this._ownId;
+    if (!id) return;
+    const card = document.querySelector(`#publicBadgeContent .badge-grid-card[data-employee-id="${CSS.escape(id)}"]`);
+    if (card) {
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' });
+      card.classList.remove('own-badge-found');
+      void card.offsetWidth; // restart the flash if it is already playing
+      card.classList.add('own-badge-found');
+      return;
+    }
+    try {
+      const resp = await fetch(`/api/badge/${encodeURIComponent(id)}`);
+      const data = resp.ok ? await resp.json() : null;
+      if (!data || typeof data.employeeId !== 'string') throw new Error('not on the chart');
+      showBadgeDetail(data.employeeId, typeof data.name === 'string' ? data.name : '');
+    } catch {
+      showToast('Your badge is not on the org chart. Make a new one on the badge page.', 'error');
+    }
   },
 
   _createBadgeCard(badge) {
     const card = document.createElement('div');
-    card.className = 'badge-grid-card compact' + (badge.isBandMember ? ' band-member' : '');
+    const isOwn = badge.employeeId === this._ownId;
+    card.className = 'badge-grid-card compact' + (badge.isBandMember ? ' band-member' : '') + (isOwn ? ' own-badge' : '');
     card.setAttribute('data-employee-id', badge.employeeId);
     const initials = (badge.name || '?').charAt(0).toUpperCase();
-    const namePx = this._gridFontSize(badge.name, 12, 8, [[12, 12], [18, 10], [24, 9]]);
-    const titlePx = this._gridFontSize(badge.title, 10, 7, [[14, 10], [22, 9], [30, 8]]);
     card.innerHTML = `
       <div class="badge-grid-photo">
         <img class="badge-grid-avatar" src="/api/badge/${esc(badge.employeeId)}/headshot" alt="${esc(badge.name)}" loading="lazy"
           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="badge-grid-fallback" style="display:none">${esc(initials)}</div>
+        ${isOwn ? '<span class="own-badge-tag">You</span>' : ''}
       </div>
       <div class="badge-grid-info">
-        <div class="badge-grid-name" style="font-size:${namePx}px">${esc(badge.name)}</div>
-        <div class="badge-grid-title" style="font-size:${titlePx}px">${esc(badge.title)}</div>
+        <div class="badge-grid-name">${esc(badge.name)}</div>
+        <div class="badge-grid-title">${esc(badge.title)}</div>
       </div>
     `;
     card.addEventListener('click', () => showBadgeDetail(badge.employeeId, badge.name));

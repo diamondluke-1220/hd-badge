@@ -72,6 +72,11 @@
   --accent-green: #22C55E;
   --accent-green-dark: #1B6B2A;
 
+  /* Red text on dark surfaces: danger (#DC2626) is too dark to read as text
+     there (2.95:1 on surface-card); this lighter red reads at 4.9:1 or more. */
+  --danger-text: #F87171;
+  --warning: #CA8A04;
+
   /* Text hierarchy (4 semantic tiers)
      Warmed up from pure blue-grays for better readability on dark surfaces.
      Old values: #E0E8F0 / #B0BEC5 / #8899AA / #667788 */
@@ -195,18 +200,20 @@ body {
   position: relative;
 }
 
-/* Badge preview — scaled up (was 0.32, now 0.42) */
+/* Badge preview. --preview-scale and --preview-height are set by
+   fitPreviewToScreen() in app.js so the action row fits the window height;
+   without them the preview shows at 0.42. */
 .preview-wrapper {
   display: flex;
   justify-content: center;
   margin: 0 0 8px;
   overflow: hidden;
   width: 100%;
-  height: 860px;
+  height: var(--preview-height, 860px);
   position: relative;
 }
 .badge-preview-scaled {
-  transform: scale(0.42);
+  transform: scale(var(--preview-scale, 0.42));
   transform-origin: top center;
   position: absolute;
   left: 50%;
@@ -234,9 +241,11 @@ body {
   margin-bottom: 8px;
   animation: hintPulse 2.5s ease-in-out infinite;
 }
+/* The pulse brightens the hint and never dims it: its dimmest frame is
+   accent-blue at full opacity, 5.25:1 on the page. */
 @keyframes hintPulse {
-  0%, 100% { opacity: 0.5; }
-  50%      { opacity: 1; text-shadow: 0 0 12px rgba(91,141,239,0.4); }
+  0%, 100% { color: var(--accent-blue); }
+  50%      { color: var(--accent-blue-hover); text-shadow: 0 0 12px rgba(91,141,239,0.4); }
 }
 .edit-hint.hidden {
   opacity: 0;
@@ -653,8 +662,18 @@ body:has(.popover.visible) .edit-hint {
   min-width: 36px;
   text-align: right;
 }
-.char-count.warn { color: #CA8A04; }
-.char-count.full { color: #DC2626; }
+.char-count.warn { color: var(--warning); }
+.char-count.full { color: var(--danger-text); }
+
+/* What is wrong with a field and what to do, under its input. */
+.popover-problem {
+  flex-shrink: 0;
+  margin-top: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--danger-text);
+}
 
 /* Chained-navigation row — sits just above the Done button.
    Prev/Next advance through POPOVER_ORDER without dismissing the sheet.
@@ -896,6 +915,14 @@ body:has(.popover.visible) .edit-hint {
 .fab-submit:focus-visible {
   outline: 2px solid var(--accent-blue-hover);
   outline-offset: 2px;
+}
+/* "Saved": nothing has changed since the last save, so there is nothing to send. */
+.fab-submit:disabled {
+  background: var(--surface-card);
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: default;
+  transform: none;
 }
 .fab-icon {
   font-size: 20px;
@@ -1318,6 +1345,7 @@ body:has(.popover.visible) .edit-hint {
   border-radius: var(--radius-sm);
 }
 .badge-status-id {
+  white-space: nowrap;
   font-family: 'JetBrains Mono', monospace;
   font-size: clamp(11px, 2.5vw, 13px);
   font-weight: 600;
@@ -1337,20 +1365,31 @@ body:has(.popover.visible) .edit-hint {
   text-shadow: 0 0 8px rgba(91,141,239,0.5);
 }
 .badge-status-remove {
+  margin-left: 6px;
+  padding: 4px 10px;
   background: none;
-  border: none;
-  color: #DC2626;
+  border: 1px solid rgba(220,38,38,0.5);
+  border-radius: var(--radius-sm);
+  color: var(--danger-text);
   font-family: 'Inter', sans-serif;
-  font-size: 18px;
-  line-height: 1;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
-  padding: 0 2px;
-  transition: all 0.15s;
-  opacity: 0.7;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .badge-status-remove:hover {
-  opacity: 1;
-  text-shadow: 0 0 8px rgba(220,38,38,0.6), 0 0 16px rgba(220,38,38,0.3);
+  border-color: var(--danger-text);
+  background: rgba(220,38,38,0.15);
+  color: white;
+}
+.badge-status-remove:active {
+  transform: scale(0.97);
+  transition-duration: 50ms;
+}
+.badge-status-remove:focus-visible {
+  outline: 2px solid var(--accent-blue-hover);
+  outline-offset: 2px;
 }
 
 /* ==========================================================
@@ -1384,6 +1423,41 @@ body:has(.popover.visible) .edit-hint {
 .toast-error {
   background: #991B1B;
   box-shadow: 0 4px 16px rgba(153,27,27,0.4);
+}
+.toast-info {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+/* The one button a toast can carry, such as Undo. */
+.toast-action {
+  margin-left: auto;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  background: none;
+  border: 1px solid var(--accent-blue);
+  border-radius: var(--radius-sm);
+  color: var(--accent-blue-hover);
+  font-family: 'Barlow', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.toast-action:hover {
+  background: rgba(91,141,239,0.15);
+  color: white;
+}
+.toast-action:active {
+  transform: scale(0.97);
+  transition-duration: 50ms;
+}
+.toast-action:focus-visible {
+  outline: 2px solid var(--accent-blue-hover);
+  outline-offset: 2px;
 }
 .toast-icon {
   font-size: 20px;
@@ -1541,6 +1615,7 @@ body:has(.popover.visible) .edit-hint {
   box-shadow: 0 4px 16px rgba(34,197,94,0.2), 0 2px 8px rgba(0,0,0,0.3);
 }
 .badge-grid-photo {
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
@@ -1571,25 +1646,95 @@ body:has(.popover.visible) .edit-hint {
 .badge-grid-info {
   padding: 6px 8px;
 }
+/* Name and title keep their size and wrap to a second line rather than
+   shrinking; anything longer than two lines is cut with an ellipsis. */
 .badge-grid-name {
   font-family: 'Barlow', sans-serif;
   font-weight: 800;
   font-size: 12px;
+  line-height: 1.25;
   color: white;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .badge-grid-title {
   font-family: 'Inter', sans-serif;
-  font-size: 10px;
+  font-size: 11px;
+  line-height: 1.3;
   color: var(--text-muted);
   margin-top: 2px;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+/* The visitor's own card: a blue frame and a "You" tag on the photo. */
+.badge-grid-card.own-badge {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px var(--accent-blue);
+}
+.own-badge-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--accent-blue-hover);
+  background: rgba(10,10,10,0.85);
+  border: 1px solid var(--accent-blue);
+  border-radius: var(--radius-sm);
+}
+@keyframes ownBadgeFound {
+  0%, 100% { box-shadow: 0 0 0 1px var(--accent-blue); }
+  50%      { box-shadow: 0 0 0 4px var(--accent-blue-hover), 0 0 24px rgba(91,141,239,0.6); }
+}
+/* Replaces the card's fade-in animation, so it sets the end state of that
+   fade (opacity 1) itself. */
+.badge-grid-card.own-badge-found {
+  opacity: 1;
+  animation: ownBadgeFound 0.8s ease-in-out 3;
+}
+.find-own-btn {
+  display: block;
+  margin: 12px auto 0;
+  min-height: 36px;
+  padding: 8px 18px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-blue-hover);
+  background: none;
+  border: 1px solid var(--accent-blue);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.find-own-btn[hidden] {
+  display: none;
+}
+.find-own-btn:hover {
+  background: rgba(91,141,239,0.15);
+  color: white;
+}
+.find-own-btn:active {
+  transform: scale(0.97);
+  transition-duration: 50ms;
+}
+.find-own-btn:focus-visible {
+  outline: 2px solid var(--accent-blue-hover);
+  outline-offset: 2px;
 }
 .load-more-btn {
   display: block;
@@ -1659,9 +1804,11 @@ body:has(.popover.visible) .edit-hint {
 
   .nav-full { display: none; }
   .nav-short { display: inline; }
+  /* The badge pill (ID, download, Remove) takes its own row when it does not fit. */
   .app-nav {
     justify-content: center;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    row-gap: 8px;
   }
   .app-nav-link {
     padding: 10px 12px;
@@ -1712,18 +1859,27 @@ body:has(.popover.visible) .edit-hint {
   /* Slim header on mobile: title collapses into a small tag inside the body,
      header keeps only the close × tap target (top-right per iOS convention).
      Reclaims ~30px of vertical space. */
+  /* The close button floats in the top-right corner, level with the field
+     tag, so the sheet spends no row on an otherwise empty header. */
   .popover-header {
-    padding: 4px 8px 4px 12px;
+    position: absolute;
+    top: 12px;
+    right: 4px;
+    z-index: 1;
+    padding: 0;
     border-bottom: none;
-    justify-content: flex-end;
   }
   .popover-title { display: none; }
-  .popover-field-tag { display: block; }
+  .popover-field-tag {
+    display: block;
+    margin-bottom: 16px;
+    padding-right: 56px;
+  }
 
   /* Tighter horizontal padding on mobile — two-column grid has more room.
-     No bottom padding: Done button uses negative margin to extend to popover edge. */
+     No bottom padding: the Done button sits on the popover's bottom edge. */
   .popover-body {
-    padding: 10px 12px 0;
+    padding: 20px 12px 0;
   }
   .popover-scroll {
     scroll-padding-top: 60px;
@@ -1736,7 +1892,7 @@ body:has(.popover.visible) .edit-hint {
   .popover .popover-done {
     border-radius: 0 0 var(--radius-md) var(--radius-md);
     background: var(--accent-blue);
-    margin: 12px -12px -18px;
+    margin: 12px -12px 0;
     padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
     width: calc(100% + 24px);
   }
@@ -1797,8 +1953,8 @@ body:has(.popover.visible) .edit-hint {
   .badge-grid-name {
     font-size: 11px;
   }
-  .badge-grid-title {
-    display: none;
+  .find-own-btn {
+    min-height: 44px;
   }
 
   .dept-filter-btn {
@@ -2750,6 +2906,42 @@ body:has(.popover.visible) .edit-hint {
 }
 .view-dropdown {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Way back to the editor. The grid view keeps the header nav, so it is hidden
+   there; every themed view hides that nav and shows this instead. */
+.view-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  background: rgba(10,10,10,0.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s, color 0.15s;
+}
+.view-back-link:hover {
+  border-color: var(--accent-blue);
+  color: white;
+}
+.view-back-link:active {
+  transform: scale(0.97);
+  transition-duration: 50ms;
+}
+.view-back-link:focus-visible {
+  outline: 2px solid var(--accent-blue-hover);
+  outline-offset: 2px;
+}
+body.view-grid .view-back-link {
+  display: none;
 }
 .view-dropdown-trigger {
   display: inline-flex;

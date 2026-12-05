@@ -122,6 +122,22 @@ let accessManuallySet = false;
 let cropper = null;
 let activeField = null;
 
+// The band's departments, titles and access level, upper case, from
+// GET /api/reserved. Empty until that answers; the server refuses the same
+// values on submit, so an empty set only moves the refusal to submit time.
+const reservedValues = { department: new Set(), title: new Set(), access: new Set() };
+
+// The last refusal the server sent for one field: { field, message, value }.
+// It shows in that field's popover while the field still holds `value`.
+let serverRefusal = null;
+
+// Set when Join is pressed with no name; cleared once a name is typed.
+let namePromptShown = false;
+
+// The editable fields as last saved, for muting Save Changes until something
+// changes. Null while there is no saved badge in this editor.
+let savedSnapshot = null;
+
 // ─── Live Preview ─────────────────────────────────────────
 
 function refreshPreview() {
@@ -145,6 +161,187 @@ function refreshPreview() {
   attachBadgeClickHandlers();
   // Only reanchor if no popover is actively open (prevents sliding while typing)
   if (!activeField) reanchorPopover();
+  updateSubmitButton();
+}
+
+// ─── Fit the preview to the screen ────────────────────────
+// On laptop and desktop screens the 0.42 preview is taller than most windows,
+// which pushed Join the Org below the fold. Shrink the preview (down to the
+// phone scale) so the header, hint, badge and action row fit the window
+// height. Phones and short landscape screens keep their own fixed scales from
+// app.css, so this clears the override there.
+
+const BADGE_HEIGHT_PX = 2026;
+const PREVIEW_MAX_SCALE = 0.42;
+const PREVIEW_MIN_SCALE = 0.26;
+
+function fitPreviewToScreen() {
+  const editor = document.querySelector('.editor');
+  const wrapper = document.querySelector('.preview-wrapper');
+  const actions = document.querySelector('.fab-group');
+  if (!editor || !wrapper || !actions || editor.style.display === 'none') return;
+
+  const usesFixedScale = window.matchMedia('(max-width: 640px), (orientation: landscape) and (max-height: 500px)').matches;
+  if (usesFixedScale) {
+    editor.style.removeProperty('--preview-scale');
+    editor.style.removeProperty('--preview-height');
+    return;
+  }
+  const wrapperTop = wrapper.getBoundingClientRect().top + window.scrollY;
+  const wrapperGap = parseFloat(getComputedStyle(wrapper).marginBottom) || 0;
+  const editorPadding = parseFloat(getComputedStyle(editor).paddingBottom) || 0;
+  const room = window.innerHeight - wrapperTop - wrapperGap - actions.offsetHeight - editorPadding;
+  const scale = Math.min(PREVIEW_MAX_SCALE, Math.max(PREVIEW_MIN_SCALE, room / BADGE_HEIGHT_PX));
+  editor.style.setProperty('--preview-scale', scale.toFixed(4));
+  editor.style.setProperty('--preview-height', `${Math.floor(BADGE_HEIGHT_PX * scale)}px`);
+}
+
+// ─── Save button state ────────────────────────────────────
+
+/** The employee ID this browser saved a badge under, or null. */
+function storedBadgeId() {
+  try {
+    return JSON.parse(localStorage.getItem('hd-badge') || '{}').employeeId || null;
+  } catch {
+    return null;
+  }
+}
+
+/** The fields a save sends, as one string, to tell whether anything changed. */
+function editableSnapshot() {
+  return JSON.stringify([state.name, state.department, state.title, state.accessLevel,
+    state.song, state.waveStyle, state.caption, state.photoUrl]);
+}
+
+/**
+ * Labels the main button for what pressing it does: Join the Org with no
+ * saved badge, Save Changes when the badge differs from what was saved, and
+ * a disabled "Saved" when nothing changed.
+ */
+function updateSubmitButton() {
+  const button = document.getElementById('submitBadgeBtn');
+  const label = document.getElementById('submitBadgeLabel');
+  if (!button || !label) return;
+  if (!state._editingBadgeId && !storedBadgeId()) {
+    button.disabled = false;
+    label.textContent = 'Join the Org';
+    return;
+  }
+  const changed = savedSnapshot === null || editableSnapshot() !== savedSnapshot;
+  button.disabled = !changed;
+  label.textContent = changed ? 'Save Changes' : 'Saved';
+}
+
+// ─── Field problems ───────────────────────────────────────
+// A problem is shown inside the field's popover, under its input, and names
+// what to do. The badge field names here match CLICK_MAP and the `field`
+// the server puts on a refusal.
+
+const FIELD_NOUNS = { department: 'department', title: 'title', access: 'access level' };
+
+/** The value a field holds now, upper case, for matching reserved values. */
+function fieldValue(field) {
+  const values = { department: state.department, title: state.title, access: state.accessLevel };
+  return String(values[field] ?? '').trim().toUpperCase();
+}
+
+/** Returns what is wrong with a field and what to do about it, or '' when nothing is. */
+function fieldProblem(field) {
+  if (field === 'name') {
+    return namePromptShown && state.name === 'YOUR NAME'
+      ? 'Type your name to join the org.'
+      : '';
+  }
+  if (!(field in FIELD_NOUNS)) return '';
+  if (serverRefusal && serverRefusal.field === field && serverRefusal.value === fieldValue(field)) {
+    return `${serverRefusal.message} Pick another ${FIELD_NOUNS[field]}.`;
+  }
+  if (reservedValues[field].has(fieldValue(field))) {
+    return `That ${FIELD_NOUNS[field]} belongs to the band. Pick another one.`;
+  }
+  return '';
+}
+
+/** Draws (or clears) the field's problem inside its open popover and marks its input. */
+function renderFieldProblem(popover, field) {
+  const input = popover.querySelector('.popover-input');
+  const message = fieldProblem(field);
+  const shown = popover.querySelector('.popover-problem');
+  // Left as it is while unchanged, so a screen reader announces it once, not per keystroke.
+  if (shown && shown.textContent === message) return;
+  shown?.remove();
+  if (!message) {
+    if (input) {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    }
+    return;
+  }
+  const note = document.createElement('p');
+  note.className = 'popover-problem';
+  note.id = 'popoverProblem';
+  note.setAttribute('role', 'alert');
+  note.textContent = message;
+  const anchor = popover.querySelector('.popover-disclosure') || popover.querySelector('.popover-input-row');
+  if (anchor) {
+    anchor.insertAdjacentElement('afterend', note);
+  } else {
+    const before = popover.querySelector('.popover-nav-row') || popover.querySelector('.popover-done');
+    before.parentNode.insertBefore(note, before);
+  }
+  if (input) {
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', 'popoverProblem');
+  }
+  keepPopoverInWindow(popover);
+}
+
+/** Moves a desktop popover up when its bottom edge runs past the window. */
+function keepPopoverInWindow(popover) {
+  if (window.innerWidth <= 640 || !popover.style.top) return;
+  const rect = popover.getBoundingClientRect();
+  const overflow = rect.bottom - (window.innerHeight - 10);
+  if (overflow > 0) popover.style.top = `${Math.max(10, rect.top - overflow)}px`;
+}
+
+/** The first of department, title and access that holds a band value, or null. */
+function firstReservedField() {
+  return ['department', 'title', 'access'].find(field => fieldProblem(field) !== '') || null;
+}
+
+/** Opens a field's popover (or refreshes it if already open) so its problem shows. */
+function openFieldWithProblem(field) {
+  _cancelFirstLoadDemo();
+  const hint = document.getElementById('editHint');
+  if (hint) hint.classList.add('hidden');
+  const popover = document.querySelector('.popover');
+  if (activeField === field && popover) {
+    if (field === 'access') popover.querySelector('.popover-disclosure')?.setAttribute('open', '');
+    renderFieldProblem(popover, field);
+    popover.querySelector('.popover-input')?.focus();
+    return;
+  }
+  const entry = CLICK_MAP.find(item => item.field === field);
+  const target = entry && document.querySelector(`#badgePreviewArea ${entry.selector}`);
+  if (!target) return;
+  if (activeField) hidePopover();
+  showPopover(target, field);
+}
+
+/** Reads the band's reserved values for the as-you-type check. Leaves the sets empty on any failure. */
+function loadReservedValues() {
+  fetch('/api/reserved')
+    .then(resp => (resp.ok ? resp.json() : null))
+    .then(data => {
+      const lists = { department: data?.departments, title: data?.titles, access: data?.accessLevels };
+      for (const [field, list] of Object.entries(lists)) {
+        if (!Array.isArray(list)) continue;
+        reservedValues[field] = new Set(list.filter(v => typeof v === 'string').map(v => v.toUpperCase()));
+      }
+      const popover = document.querySelector('.popover');
+      if (popover && activeField) renderFieldProblem(popover, activeField);
+    })
+    .catch(() => { /* offline or refused: the server still refuses these on submit */ });
 }
 
 // ─── Badge Click Handlers ─────────────────────────────────
@@ -168,6 +365,9 @@ const POPOVER_ORDER = ['name', 'photo', 'department', 'title', 'access', 'song',
 let _discoveryDone = false;
 let _suppressAutoDiscover = false; // page-load handler manages discover-pulse for new users
 let _firstLoadDemoTimers = [];
+// Set once the fan acts. The tour starts 1.4s after load, so a fan who clicks
+// sooner must stop it before it starts, not only cancel timers already set.
+let _firstLoadDemoCancelled = false;
 let _activePulse = null; // {selector} of the element currently in its pulse window, or null
 
 // Schedule a .pulsing class add/remove on one element at a given start offset
@@ -272,6 +472,7 @@ function _scheduleFirstLoadDemo() {
 }
 
 function _cancelFirstLoadDemo() {
+  _firstLoadDemoCancelled = true;
   for (const t of _firstLoadDemoTimers) clearTimeout(t);
   _firstLoadDemoTimers = [];
   // Also drop the intro class so the hint snaps to its normal state immediately
@@ -346,6 +547,7 @@ function showPopover(targetEl, fieldName) {
     popover.setAttribute('aria-labelledby', 'popoverTitle');
   }
   injectFieldTag(popover);
+  renderFieldProblem(popover, fieldName);
   // Live-announce character-counter updates so SR users hear usage as they type.
   popover.querySelectorAll('.char-count').forEach(span => {
     span.setAttribute('aria-live', 'polite');
@@ -356,8 +558,6 @@ function showPopover(targetEl, fieldName) {
 
   // Prevent clicks inside popover from bubbling to document
   popover.addEventListener('click', (e) => e.stopPropagation());
-
-  positionPopover(popover, targetEl);
 
   // Animate in
   requestAnimationFrame(() => {
@@ -418,6 +618,10 @@ function showPopover(targetEl, fieldName) {
   // Chained Prev/Next nav — Linear/Shortcuts pattern. User can flow through
   // all 7 fields without dismissing the sheet. Disabled at boundaries.
   attachPopoverNav(popover, fieldName);
+
+  // Placed once its content is complete (the nav row included), so the
+  // height used to keep it inside the window is its real height.
+  positionPopover(popover, targetEl);
 
   // Auto-focus text input — but not on mobile card popovers, where iOS
   // pops the keyboard, collapses the scroll region, and pushes cards off-screen.
@@ -512,7 +716,8 @@ function hidePopover() {
   const popover = container.querySelector('.popover');
   if (popover) {
     popover.classList.remove('visible');
-    setTimeout(() => { container.innerHTML = ''; }, 150);
+    // Remove this popover only: a popover opened within the 150ms fade must survive.
+    setTimeout(() => popover.remove(), 150);
   }
   activeField = null;
 }
@@ -818,7 +1023,9 @@ function attachPopoverEvents(fieldName, popover) {
         counter.setAttribute('aria-label', `${clean.length} of 18 characters used`);
         counter.className = 'char-count' + (clean.length >= 18 ? ' full' : clean.length >= 15 ? ' warn' : '');
         state.name = clean.trim() || 'YOUR NAME';
+        if (state.name !== 'YOUR NAME') namePromptShown = false;
         refreshPreview();
+        renderFieldProblem(popover, 'name');
       });
       break;
     }
@@ -868,6 +1075,7 @@ function attachPopoverEvents(fieldName, popover) {
         }
         popover.querySelectorAll('.card-grid .card').forEach(c => c.classList.remove('selected'));
         refreshPreview();
+        renderFieldProblem(popover, 'department');
       });
       break;
     }
@@ -895,6 +1103,7 @@ function attachPopoverEvents(fieldName, popover) {
         state.title = titled.trim() || TITLES[0];
         popover.querySelectorAll('.card-grid .card').forEach(c => c.classList.remove('selected'));
         refreshPreview();
+        renderFieldProblem(popover, 'title');
       });
       break;
     }
@@ -925,6 +1134,7 @@ function attachPopoverEvents(fieldName, popover) {
         }
         popover.querySelectorAll('.card-grid .card').forEach(c => c.classList.remove('selected'));
         refreshPreview();
+        renderFieldProblem(popover, 'access');
       });
       break;
     }
@@ -986,6 +1196,7 @@ function rebuildPopoverContent(fieldName) {
 
   popover.innerHTML = buildPopoverContent(fieldName);
   injectFieldTag(popover);
+  renderFieldProblem(popover, fieldName);
   attachPopoverEvents(fieldName, popover);
 
   // Restore scroll position
@@ -1163,7 +1374,7 @@ function showPrivacyModal() {
     <div class="privacy-modal-card">
       <div class="privacy-modal-header">Employee Onboarding</div>
       <div class="privacy-modal-body">
-        <p>Your badge will be visible on the public Help Desk Org Chart. You can remove it anytime with a secret link. No email required.</p>
+        <p>Your badge will be visible on the public Help Desk Org Chart. To take it down, tap <strong>Remove</strong> beside your badge ID, on this device. On another device? Ask the band at the merch table. No email required.</p>
         <div class="privacy-photo-toggle">
           <label class="privacy-label">Show my photo on the org chart?</label>
           <div class="privacy-toggle-btns">
@@ -1271,6 +1482,8 @@ async function submitBadge(photoPublic) {
         idEl.dataset.locked = '1';
       }
       state._editingBadgeId = data.employeeId;
+      serverRefusal = null;
+      savedSnapshot = editableSnapshot();
       refreshPreview();
 
       showBadgeStatusBar(data.employeeId);
@@ -1279,6 +1492,10 @@ async function submitBadge(photoPublic) {
       } else {
         showSubmitSuccess(data.employeeId);
       }
+    } else if (data.field in FIELD_NOUNS && typeof data.error === 'string') {
+      // A band value the editor did not catch: open that field with the reason.
+      serverRefusal = { field: data.field, message: data.error, value: fieldValue(data.field) };
+      openFieldWithProblem(data.field);
     } else {
       showToast(data.error || 'Submission failed. Please try again.', 'error');
     }
@@ -1292,25 +1509,54 @@ async function submitBadge(photoPublic) {
   }
 }
 
-function showToast(message, type = 'success', duration = 4000) {
-  const icon = type === 'error' ? '&#10007;' : '&#10003;';
+const TOAST_ICONS = { success: '&#10003;', error: '&#10007;', info: '&#8635;' };
+
+/**
+ * Shows a toast for `duration` ms. With `action` ({ label, onClick }) the toast
+ * carries one button; pressing it runs onClick and closes the toast. Only one
+ * toast with an action is shown at a time: a new one replaces the old.
+ * Returns a function that closes the toast early.
+ */
+function showToast(message, type = 'success', duration = 4000, action = null) {
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
   toast.innerHTML = `
-    <div class="toast-icon">${icon}</div>
+    <div class="toast-icon" aria-hidden="true">${TOAST_ICONS[type] || TOAST_ICONS.success}</div>
     <div class="toast-text"></div>
   `;
   toast.querySelector('.toast-text').textContent = message;
+
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    clearTimeout(timer);
+    toast.classList.remove('visible');
+    setTimeout(() => toast.remove(), 300);
+  };
+
+  if (action) {
+    document.querySelectorAll('.toast.has-action').forEach(old => old.remove());
+    toast.classList.add('has-action');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'toast-action';
+    button.textContent = action.label;
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      action.onClick();
+      close();
+    });
+    toast.appendChild(button);
+  }
   document.body.appendChild(toast);
 
   requestAnimationFrame(() => {
     requestAnimationFrame(() => toast.classList.add('visible'));
   });
-
-  setTimeout(() => {
-    toast.classList.remove('visible');
-    setTimeout(() => toast.remove(), 300);
-  }, duration);
+  const timer = setTimeout(close, duration);
+  return close;
 }
 
 // Feature-detect Web Share with PNG files. Required on iOS 15+/Android Chrome;
@@ -1387,15 +1633,17 @@ function showSubmitSuccess(employeeId) {
 
   document.getElementById('successDismissBtn').addEventListener('click', () => {
     banner.classList.remove('visible');
-    setTimeout(() => banner.remove(), 200);
+    setTimeout(() => {
+      banner.remove();
+      fitPreviewToScreen();
+    }, 200);
   });
 
   const shareBtn = document.getElementById('shareBadgeBtn');
   if (shareBtn) shareBtn.addEventListener('click', () => _shareBadge(employeeId));
 
-  // Switch button to "Save Changes" now that they have a badge
-  const submitLabel = document.getElementById('submitBadgeLabel');
-  if (submitLabel) submitLabel.textContent = 'Save Changes';
+  fitPreviewToScreen();
+  updateSubmitButton();
 }
 
 function showBadgeStatusBar(employeeId) {
@@ -1408,8 +1656,8 @@ function showBadgeStatusBar(employeeId) {
   pill.className = 'badge-status-pill';
   pill.innerHTML = `
     <span class="badge-status-id">${esc(employeeId)}</span>
-    <a class="badge-status-download" href="/api/badge/${esc(employeeId)}/image" download="helpdesk-badge-${esc(employeeId)}.png" title="Download badge">&darr;</a>
-    <button class="badge-status-remove" id="removeBadgeBtn" title="Remove my badge">&times;</button>
+    <a class="badge-status-download" href="/api/badge/${esc(employeeId)}/image" download="helpdesk-badge-${esc(employeeId)}.png" title="Download badge" aria-label="Download badge">&darr;</a>
+    <button class="badge-status-remove" id="removeBadgeBtn" type="button" aria-label="Remove my badge from the org chart">Remove</button>
   `;
 
   const nav = document.getElementById('appNav');
@@ -1444,10 +1692,8 @@ async function removeBadge() {
         idEl.dataset.set = '1';
         idEl.dataset.locked = '1';
       }
+      savedSnapshot = null;
       refreshPreview();
-      // Reset submit button label
-      const submitLabel = document.getElementById('submitBadgeLabel');
-      if (submitLabel) submitLabel.textContent = 'Join the Org';
       showToast('Your badge has been shredded.', 'success');
     } else {
       showToast(data.error || 'Failed to remove badge.', 'error');
@@ -1668,8 +1914,13 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
 // sudo randomize — randomize all selectable fields
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+const RANDOMIZED_FIELDS = ['department', 'title', 'accessLevel', 'song', 'waveStyle', 'caption'];
+
 function sudoRandomize() {
+  _cancelFirstLoadDemo();
   hidePopover();
+  const before = Object.fromEntries(RANDOMIZED_FIELDS.map(key => [key, state[key]]));
+  const accessWasManual = accessManuallySet;
   const dept = pick(DEPARTMENTS);
   state.department = dept.name;
   state.title = pick(TITLES);
@@ -1688,6 +1939,14 @@ function sudoRandomize() {
   if (captionEl) { delete captionEl.dataset.set; }
 
   refreshPreview();
+  showToast('Badge randomized.', 'info', 8000, {
+    label: 'Undo',
+    onClick: () => {
+      Object.assign(state, before);
+      accessManuallySet = accessWasManual;
+      refreshPreview();
+    },
+  });
 }
 
 document.getElementById('rebootBtn').addEventListener('click', () => {
@@ -1696,10 +1955,20 @@ document.getElementById('rebootBtn').addEventListener('click', () => {
 });
 
 // Download & Print FABs
-document.getElementById('submitBadgeBtn').addEventListener('click', () => {
+document.getElementById('submitBadgeBtn').addEventListener('click', (e) => {
   haptic(15);
+  // A field that needs fixing opens its popover with what to do. Stop the
+  // click here, or the document's click-outside listener closes it again.
   if (state.name === 'YOUR NAME') {
-    showToast('Tap your name on the badge to get started.', 'error');
+    e.stopPropagation();
+    namePromptShown = true;
+    openFieldWithProblem('name');
+    return;
+  }
+  const reservedField = firstReservedField();
+  if (reservedField) {
+    e.stopPropagation();
+    openFieldWithProblem(reservedField);
     return;
   }
   if (state._editingBadgeId) {
@@ -1861,7 +2130,10 @@ function buildViewSwitcher() {
   // Create dropdown container
   const dropdown = document.createElement('div');
   dropdown.className = 'view-dropdown';
+  // The themed views hide the header nav, so the menu carries its own way
+  // back to the editor; app.css shows it only in those views.
   dropdown.innerHTML = `
+    <a class="view-back-link" href="/">&larr; Back to badge</a>
     <button class="view-dropdown-trigger" id="viewDropdownBtn" aria-expanded="false" aria-haspopup="true">
       <span class="view-dropdown-icon">${current.icon}</span>
       <span class="view-dropdown-label">${current.label}</span>
@@ -2054,10 +2326,6 @@ if (window.location.pathname === '/orgchart') {
     idEl.dataset.locked = '1';
     showBadgeStatusBar(existingId);
 
-    // Switch button to "Save Changes" for returning users
-    const submitLabel = document.getElementById('submitBadgeLabel');
-    if (submitLabel) submitLabel.textContent = 'Save Changes';
-
     // Auto-load their badge data into the editor
     fetch(`/api/badge/${existingId}`)
       .then(r => r.json())
@@ -2082,7 +2350,10 @@ if (window.location.pathname === '/orgchart') {
               canvas.width = img.naturalWidth;
               canvas.height = img.naturalHeight;
               canvas.getContext('2d').drawImage(img, 0, 0);
+              // The saved photo is part of the saved badge, not a change.
+              const unchanged = savedSnapshot === editableSnapshot();
               state.photoUrl = canvas.toDataURL('image/jpeg', 0.85);
+              if (unchanged) savedSnapshot = editableSnapshot();
               refreshPreview();
             };
             img.src = `/api/badge/${existingId}/headshot?t=${Date.now()}`;
@@ -2099,6 +2370,7 @@ if (window.location.pathname === '/orgchart') {
             issuedEl.dataset.set = '1';
           }
 
+          savedSnapshot = editableSnapshot();
           refreshPreview();
         }
       })
@@ -2120,6 +2392,7 @@ if (window.location.pathname === '/orgchart') {
     setTimeout(() => {
       // Intro done — drop the intro class so hintPulse infinite animation resumes
       if (hint) hint.classList.remove('intro');
+      if (_firstLoadDemoCancelled) return;
 
       // Fire the discovery pulse cascade via JS-driven .pulsing class so that
       // refreshPreview's DOM replacement doesn't retrigger per-element
@@ -2139,5 +2412,8 @@ if (window.location.pathname === '/orgchart') {
   document.getElementById('badgeCaption').textContent = state.caption;
   document.getElementById('badgeCaption').dataset.set = '1';
 
+  loadReservedValues();
+  fitPreviewToScreen();
+  window.addEventListener('resize', fitPreviewToScreen);
   refreshPreview();
 }
