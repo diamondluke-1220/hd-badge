@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Component Gallery — Help Desk LLC.</title>
+  <!-- The app's own stylesheets, in the order admin.html loads them, so every
+       piece below is drawn by the real CSS. badge.css registers the fonts. -->
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/badge.css">
+  <style>
+    /* Gallery layout only. Nothing here restyles a component: the rules under
+       .gallery-stage only take floating pieces (popover, toasts, modal, open
+       menu) out of fixed positioning so they sit in the page flow. */
+    body.gallery-page {
+      padding: 24px 32px 64px;
+      color: var(--text-primary);
+    }
+    .gallery-title {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 800;
+      font-size: 1.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin: 0 0 4px;
+    }
+    .gallery-intro {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin: 0 0 24px;
+    }
+    .gallery-section {
+      border-top: 1px solid var(--border);
+      padding: 16px 0 24px;
+    }
+    .gallery-section { display: flex; flex-direction: column; gap: 16px; }
+    .gallery-section > h2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin: 0 0 12px;
+    }
+    .gallery-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      align-items: flex-start;
+    }
+    .gallery-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 120px;
+    }
+    .gallery-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .gallery-stage .popover,
+    .gallery-stage .toast,
+    .gallery-stage .admin-toast,
+    .gallery-stage .privacy-modal,
+    .gallery-stage .view-dropdown-menu {
+      position: relative;
+      inset: auto;
+      transform: none;
+      z-index: auto;
+    }
+    .gallery-stage .toast,
+    .gallery-stage .admin-toast { width: 420px; opacity: 1; }
+    .gallery-stage .privacy-modal { min-height: 0; padding: 0; }
+    .gallery-grid-cards { display: grid; grid-template-columns: repeat(5, 150px); gap: 12px; }
+    .gallery-card-grid { width: 340px; }
+  </style>
+</head>
+<body class="gallery-page" data-theme="dark">
+
+<h1 class="gallery-title">Component Gallery</h1>
+<p class="gallery-intro">Every shared piece of the app chrome in each state, drawn by the app's own stylesheets.
+  Not linked from the app. Theme: Dark (the app's only theme). Hover, focus and pressed cells are
+  forced in the screenshot capture (tests/e2e/gallery.pw.ts) and show at rest in a browser.</p>
+
+<!-- ───────────── Buttons ───────────── -->
+<section class="gallery-section" id="buttons">
+  <h2>Buttons (.btn)</h2>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">primary</span><button class="btn btn-primary">Use This Photo</button></div>
+    <div class="gallery-cell"><span class="gallery-label">primary hover</span><button class="btn btn-primary" data-force="hover">Use This Photo</button></div>
+    <div class="gallery-cell"><span class="gallery-label">primary focus</span><button class="btn btn-primary" data-force="focus-visible">Use This Photo</button></div>
+    <div class="gallery-cell"><span class="gallery-label">primary disabled</span><button class="btn btn-primary" disabled>Use This Photo</button></div>
+  </div>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">secondary</span><button class="btn btn-secondary">Cancel</button></div>
+    <div class="gallery-cell"><span class="gallery-label">secondary hover</span><button class="btn btn-secondary" data-force="hover">Cancel</button></div>
+    <div class="gallery-cell"><span class="gallery-label">danger</span><button class="btn btn-danger">Shred</button></div>
+    <div class="gallery-cell"><span class="gallery-label">danger hover</span><button class="btn btn-danger" data-force="hover">Shred</button></div>
+    <div class="gallery-cell"><span class="gallery-label">ghost</span><button class="btn btn-ghost">Skip</button></div>
+    <div class="gallery-cell"><span class="gallery-label">ghost hover</span><button class="btn btn-ghost" data-force="hover">Skip</button></div>
+  </div>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">btn-sm</span><button class="btn-sm">Upload</button></div>
+    <div class="gallery-cell"><span class="gallery-label">btn-sm hover</span><button class="btn-sm" data-force="hover">Upload</button></div>
+    <div class="gallery-cell"><span class="gallery-label">btn-sm focus</span><button class="btn-sm" data-force="focus-visible">Upload</button></div>
+    <div class="gallery-cell"><span class="gallery-label">btn-sm disabled</span><button class="btn-sm" disabled>Upload</button></div>
+  </div>
+</section>
+
+<!-- ───────────── Pill buttons ───────────── -->
+<section class="gallery-section" id="pills">
+  <h2>Editor pill buttons (.fab-*)</h2>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">randomize</span>
+      <button class="fab-reboot"><span class="fab-label">sudo randomize</span></button></div>
+    <div class="gallery-cell"><span class="gallery-label">randomize hover</span>
+      <button class="fab-reboot" data-force="hover"><span class="fab-label">sudo randomize</span></button></div>
+    <div class="gallery-cell"><span class="gallery-label">randomize focus</span>
+      <button class="fab-reboot" data-force="focus-visible"><span class="fab-label">sudo randomize</span></button></div>
+  </div>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">join</span>
+      <button class="fab-submit"><span class="fab-icon">&#10003;</span><span class="fab-label">Join the Org</span></button></div>
+    <div class="gallery-cell"><span class="gallery-label">join hover</span>
+      <button class="fab-submit" data-force="hover"><span class="fab-icon">&#10003;</span><span class="fab-label">Join the Org</span></button></div>
+    <div class="gallery-cell"><span class="gallery-label">join focus</span>
+      <button class="fab-submit" data-force="focus-visible"><span class="fab-icon">&#10003;</span><span class="fab-label">Join the Org</span></button></div>
+    <div class="gallery-cell"><span class="gallery-label">saved (disabled)</span>
+      <button class="fab-submit" disabled><span class="fab-icon">&#10003;</span><span class="fab-label">Saved</span></button></div>
+  </div>
+</section>
+
+<!-- ───────────── Choice cards and toggles ───────────── -->
+<section class="gallery-section" id="cards">
+  <h2>Choice cards (.card) and toggles</h2>
+  <div class="gallery-row">
+    <div class="gallery-cell gallery-card-grid"><span class="gallery-label">default · hover · focus · selected</span>
+      <div class="card-grid">
+        <button class="card">Printer Jams</button>
+        <button class="card" data-force="hover">Password Reset Services</button>
+        <button class="card" data-force="focus-visible">Watercooler Services</button>
+        <button class="card selected">Mosh Pit HR</button>
+      </div>
+    </div>
+    <div class="gallery-cell gallery-card-grid"><span class="gallery-label">song cards · access cards</span>
+      <div class="card-grid">
+        <button class="card card-song">Reply All<span class="card-meta">2:41</span></button>
+        <button class="card card-song selected">Out of Office<span class="card-meta">3:05</span></button>
+        <button class="card card-access-pit">PIT APPROVED</button>
+        <button class="card card-access-shred selected">SHRED CERTIFIED</button>
+      </div>
+    </div>
+    <div class="gallery-cell"><span class="gallery-label">wave toggle: active · idle · hover</span>
+      <div class="wave-toggle">
+        <button class="wave-btn active">Barcode</button>
+        <button class="wave-btn">Sticker</button>
+      </div>
+      <div class="wave-toggle">
+        <button class="wave-btn">Barcode</button>
+        <button class="wave-btn" data-force="hover">Sticker</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Popover ───────────── -->
+<section class="gallery-section gallery-stage" id="popover">
+  <h2>Editor popover (.popover)</h2>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">text field, focused, near limit</span>
+      <div class="popover visible" data-arrow="left">
+        <div class="popover-header">
+          <span class="popover-title">Name</span>
+          <button class="popover-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="popover-body">
+          <div class="popover-input-row">
+            <input type="text" class="popover-input" placeholder="First name" value="Bartholomew" data-force="focus">
+            <span class="char-count warn">15/18</span>
+          </div>
+          <div class="popover-nav-row">
+            <button class="popover-nav-arrow popover-nav-prev" type="button" disabled>&larr; Back</button>
+            <span class="popover-nav-position" aria-hidden="true">1 of 7</span>
+            <button class="popover-nav-arrow popover-nav-next" type="button">Next &rarr;</button>
+          </div>
+          <button class="popover-done">Done</button>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-cell"><span class="gallery-label">error: field problem, at limit</span>
+      <div class="popover visible" data-arrow="right">
+        <div class="popover-header">
+          <span class="popover-title">Title</span>
+          <button class="popover-close" aria-label="Close" data-force="hover">&times;</button>
+        </div>
+        <div class="popover-body">
+          <div class="popover-scroll">
+            <div class="card-grid">
+              <button class="card">Senior Ticket Closer</button>
+              <button class="card">Chief Reply-All Officer</button>
+            </div>
+          </div>
+          <div class="popover-input-row">
+            <input type="text" class="popover-input popover-input-sm" placeholder="or type your own" value="Lead Vocalist" aria-invalid="true">
+            <span class="char-count full">30/30</span>
+          </div>
+          <div class="popover-problem">That title belongs to the band. Pick another one.</div>
+          <div class="popover-nav-row">
+            <button class="popover-nav-arrow popover-nav-prev" type="button" data-force="hover">&larr; Back</button>
+            <span class="popover-nav-position" aria-hidden="true">4 of 7</span>
+            <button class="popover-nav-arrow popover-nav-next" type="button">Next &rarr;</button>
+          </div>
+          <button class="popover-done" data-force="hover">Done</button>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-cell"><span class="gallery-label">disclosure open, placeholder, photo controls</span>
+      <div class="popover visible">
+        <div class="popover-header">
+          <span class="popover-title">Access Level</span>
+          <button class="popover-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="popover-body">
+          <details class="popover-disclosure" open>
+            <summary class="popover-disclosure-summary">Make your own &rarr;</summary>
+            <div class="popover-input-row">
+              <input type="text" class="popover-input popover-input-sm" placeholder="or type your own">
+              <span class="char-count">0/28</span>
+            </div>
+          </details>
+          <div class="popover-divider"></div>
+          <div class="popover-label">Photo</div>
+          <div class="popover-photo-controls">
+            <button class="btn-sm">Upload</button>
+            <button class="btn-sm">Selfie</button>
+          </div>
+          <button class="popover-done" data-force="focus-visible">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Toasts and modal ───────────── -->
+<section class="gallery-section gallery-stage" id="feedback">
+  <h2>Toasts (showToast) and modal</h2>
+  <div class="gallery-row">
+    <div class="gallery-cell">
+      <span class="gallery-label">success</span>
+      <div class="toast toast-success visible" role="status"><div class="toast-icon" aria-hidden="true">&#10003;</div><div class="toast-text">Welcome to the org.</div></div>
+      <span class="gallery-label">error</span>
+      <div class="toast toast-error visible" role="alert"><div class="toast-icon" aria-hidden="true">&#10007;</div><div class="toast-text">Badge printer is overheating.</div></div>
+      <span class="gallery-label">info with action · action hover</span>
+      <div class="toast toast-info visible has-action" role="status"><div class="toast-icon" aria-hidden="true">&#8635;</div><div class="toast-text">Badge randomized.</div><button type="button" class="toast-action">Undo</button></div>
+      <div class="toast toast-info visible has-action" role="status"><div class="toast-icon" aria-hidden="true">&#8635;</div><div class="toast-text">Badge randomized.</div><button type="button" class="toast-action" data-force="hover">Undo</button></div>
+    </div>
+    <div class="gallery-cell"><span class="gallery-label">modal (privacy)</span>
+      <div class="privacy-modal active">
+        <div class="privacy-modal-card">
+          <div class="privacy-modal-header">Employee Onboarding</div>
+          <div class="privacy-modal-body">
+            <p>Your badge will be visible on the public Help Desk Org Chart.</p>
+            <div class="privacy-photo-toggle">
+              <label class="privacy-label">Show my photo on the org chart?</label>
+              <div class="privacy-toggle-btns">
+                <button class="privacy-opt-btn active">Yes</button>
+                <button class="privacy-opt-btn">No &mdash; use placeholder</button>
+              </div>
+            </div>
+          </div>
+          <div class="privacy-modal-actions">
+            <button class="btn btn-primary">Submit</button>
+            <button class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Directory ───────────── -->
+<section class="gallery-section gallery-stage" id="directory">
+  <h2>Directory</h2>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">department filter: active · idle · hover · focus</span>
+      <div class="dept-filter-bar">
+        <button class="dept-filter-btn active">All <span class="dept-count">128</span></button>
+        <button class="dept-filter-btn">Printer Jams <span class="dept-count">12</span></button>
+        <button class="dept-filter-btn" data-force="hover">Mosh Pit HR <span class="dept-count">9</span></button>
+        <button class="dept-filter-btn" data-force="focus-visible">Meeting Recovery Dept. <span class="dept-count">4</span></button>
+      </div>
+    </div>
+    <div class="gallery-cell"><span class="gallery-label">find my badge · hover · focus</span>
+      <div class="gallery-row">
+        <button type="button" class="find-own-btn">Find my badge</button>
+        <button type="button" class="find-own-btn" data-force="hover">Find my badge</button>
+        <button type="button" class="find-own-btn" data-force="focus-visible">Find my badge</button>
+      </div>
+    </div>
+  </div>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">directory cards: fan · hover · band member · own badge · loading</span>
+      <div class="gallery-grid-cards public-orgchart">
+        <div class="badge-grid-card compact">
+          <div class="badge-grid-photo"><div class="badge-grid-fallback" style="display:flex">P</div></div>
+          <div class="badge-grid-info"><div class="badge-grid-name">Pat</div><div class="badge-grid-title">Senior Ticket Closer</div></div>
+        </div>
+        <div class="badge-grid-card compact" data-force="hover">
+          <div class="badge-grid-photo"><div class="badge-grid-fallback" style="display:flex">J</div></div>
+          <div class="badge-grid-info"><div class="badge-grid-name">Jordan</div><div class="badge-grid-title">Chief Reply-All Officer of the Western Region</div></div>
+        </div>
+        <div class="badge-grid-card compact band-member">
+          <div class="badge-grid-photo"><div class="badge-grid-fallback" style="display:flex">H</div></div>
+          <div class="badge-grid-info"><div class="badge-grid-name">Band Member</div><div class="badge-grid-title">Lead Vocalist</div></div>
+        </div>
+        <div class="badge-grid-card compact own-badge">
+          <div class="badge-grid-photo"><div class="badge-grid-fallback" style="display:flex">Y</div><span class="own-badge-tag">You</span></div>
+          <div class="badge-grid-info"><div class="badge-grid-name">Your Name</div><div class="badge-grid-title">Intern</div></div>
+        </div>
+        <div class="skeleton-card compact">
+          <div class="skeleton-photo"></div>
+          <div class="skeleton-info"><div class="skeleton-line skeleton-line-name"></div><div class="skeleton-line skeleton-line-title"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">view menu: closed · back link hover</span>
+      <div class="view-dropdown">
+        <a class="view-back-link" href="#directory">&larr; Back to badge</a>
+        <button class="view-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+          <span class="view-dropdown-icon">&#9638;</span><span class="view-dropdown-label">Grid</span><span class="view-dropdown-caret">&#9662;</span>
+        </button>
+      </div>
+      <div class="view-dropdown">
+        <a class="view-back-link" href="#directory" data-force="hover">&larr; Back to badge</a>
+        <button class="view-dropdown-trigger" data-force="hover" aria-expanded="false" aria-haspopup="true">
+          <span class="view-dropdown-icon">&#9638;</span><span class="view-dropdown-label">Grid</span><span class="view-dropdown-caret">&#9662;</span>
+        </button>
+      </div>
+    </div>
+    <div class="gallery-cell"><span class="gallery-label">view menu open: selected · hover · idle</span>
+      <div class="view-dropdown open">
+        <button class="view-dropdown-trigger" aria-expanded="true" aria-haspopup="true">
+          <span class="view-dropdown-icon">&#9638;</span><span class="view-dropdown-label">Grid</span><span class="view-dropdown-caret">&#9662;</span>
+        </button>
+        <div class="view-dropdown-menu" role="menu">
+          <button class="view-dropdown-item active" role="menuitem"><span class="view-dropdown-item-icon">&#9638;</span><span class="view-dropdown-item-text"><span class="view-dropdown-item-label">Grid</span><span class="view-dropdown-item-desc">Employee directory</span></span><kbd>1</kbd></button>
+          <button class="view-dropdown-item" role="menuitem" data-force="hover"><span class="view-dropdown-item-icon">&#128429;</span><span class="view-dropdown-item-text"><span class="view-dropdown-item-label">Rack</span><span class="view-dropdown-item-desc">Network infrastructure</span></span><kbd>2</kbd></button>
+          <button class="view-dropdown-item" role="menuitem"><span class="view-dropdown-item-icon">&#9733;</span><span class="view-dropdown-item-text"><span class="view-dropdown-item-label">AI Review</span><span class="view-dropdown-item-desc">Performance reviews</span></span><kbd>3</kbd></button>
+          <div class="view-dropdown-divider"></div>
+          <button class="view-dropdown-item view-dropdown-fx fx-on" role="menuitem"><span class="view-dropdown-item-icon">&#10024;</span><span class="view-dropdown-item-text"><span class="view-dropdown-item-label">FX</span><span class="view-dropdown-item-desc">Animations on</span></span><kbd>A</kbd></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Admin ───────────── -->
+<section class="gallery-section gallery-stage" id="admin">
+  <h2>HR dashboard (admin.css)</h2>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">status tags</span>
+      <span class="status-tags">
+        <span class="status-tag status-tag-visible">Visible</span>
+        <span class="status-tag status-tag-hidden">Hidden</span>
+        <span class="status-tag status-tag-paid">Paid</span>
+        <span class="status-tag status-tag-printed">Printed</span>
+        <span class="status-tag status-tag-flagged">Flagged</span>
+        <span class="status-tag status-tag-band">Band</span>
+      </span>
+    </div>
+    <div class="gallery-cell"><span class="gallery-label">row actions: default · hover · focus · marked · delete · delete hover</span>
+      <div class="gallery-row">
+        <button class="btn-action">Preview</button>
+        <button class="btn-action" data-force="hover">Photo</button>
+        <button class="btn-action" data-force="focus-visible">Hide</button>
+        <button class="btn-action btn-paid">Paid</button>
+        <button class="btn-action btn-printed">Printed</button>
+        <button class="btn-action btn-flagged">Flagged</button>
+        <button class="btn-action btn-delete">Delete</button>
+        <button class="btn-action btn-delete" data-force="hover">Delete</button>
+      </div>
+    </div>
+  </div>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">filters: default · focus</span>
+      <div class="gallery-row">
+        <input class="filter-input" type="text" placeholder="Search by name, ID, or department...">
+        <input class="filter-input" type="text" value="HD-00042" data-force="focus">
+        <select class="filter-select" aria-label="Filter by division"><option>All divisions</option></select>
+      </div>
+    </div>
+    <div class="gallery-cell"><span class="gallery-label">stat card</span>
+      <div class="stats-bar"><div class="stat-card"><div class="stat-value">128</div><div class="stat-label">Employees</div></div></div>
+    </div>
+  </div>
+  <div class="gallery-row">
+    <div class="gallery-cell"><span class="gallery-label">admin toasts: success · error · info</span>
+      <div class="admin-toast visible toast-success">Badge updated.</div>
+      <div class="admin-toast visible toast-error">Badge printer is overheating.</div>
+      <div class="admin-toast visible toast-info">Show mode on.</div>
+    </div>
+    <div class="gallery-cell"><span class="gallery-label">sign-in: error shown · button hover</span>
+      <div class="login-card">
+        <h1>Restricted Access</h1>
+        <h2>HR Dashboard</h2>
+        <input type="password" placeholder="Enter admin token" autocomplete="off">
+        <button data-force="hover">Authenticate</button>
+        <div class="login-error" style="display:block">Access denied. Invalid token.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
