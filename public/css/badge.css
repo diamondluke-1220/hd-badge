@@ -197,7 +197,7 @@
   z-index: 5;
 }
 .badge .access-badge.all-access { background: #1B6B2A; }
-.badge .access-badge.paper-jam { background: #BF8203; }
+.badge .access-badge.paper-jam { background: #CA8A04; }
 .badge .access-badge.reset { background: #0891B2; }
 .badge .access-badge.bsod { background: #2563EB; }
 .badge .access-badge.gossip { background: #0D9488; }
@@ -207,7 +207,7 @@
 .badge .access-badge.trust-fall { background: #EA580C; }
 .badge .access-badge.pit { background: #DC2626; }
 .badge .access-badge.shred { background: #7C3AED; }
-.badge .access-badge.dive { background: #0B98D6; }
+.badge .access-badge.dive { background: #0EA5E9; }
 .badge .access-badge.on-mute { background: #475569; }
 .badge .access-badge.fast-track { background: #D97706; }
 .badge .access-badge.corner-office { background: #1E40AF; }

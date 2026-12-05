@@ -66,7 +66,7 @@ colors:
   badge-caption-plate: "rgba(255,255,255,0.92)"
   # Badge access levels (sticker fill; text is always white)
   access-all-access: "#1B6B2A"
-  access-paper-jam: "#BF8203"
+  access-paper-jam: "#CA8A04"
   access-reset: "#0891B2"
   access-bsod: "#2563EB"
   access-gossip: "#0D9488"
@@ -77,7 +77,7 @@ colors:
   access-trust-fall: "#EA580C"
   access-pit: "#DC2626"
   access-shred: "#7C3AED"
-  access-dive: "#0B98D6"
+  access-dive: "#0EA5E9"
   access-fast-track: "#D97706"
   access-corner-office: "#1E40AF"
   access-thought-leader: "#14532D"
@@ -940,7 +940,7 @@ The access sticker is the only strongly coloured element on the badge. Each leve
 | Level | Class | Fill |
 |---|---|---|
 | ALL ACCESS (band members only) | `all-access` | #1B6B2A |
-| PAPER JAM CLEARANCE | `paper-jam` | #BF8203 |
+| PAPER JAM CLEARANCE | `paper-jam` | #CA8A04 |
 | RESET AUTHORIZED | `reset` | #0891B2 |
 | BSOD CERTIFIED | `bsod` | #2563EB |
 | GOSSIP CHANNEL OPEN | `gossip` | #0D9488 |
@@ -951,7 +951,7 @@ The access sticker is the only strongly coloured element on the badge. Each leve
 | TRUST FALL EXEMPT | `trust-fall` | #EA580C |
 | PIT APPROVED | `pit` | #DC2626 |
 | SHRED CERTIFIED | `shred` | #7C3AED |
-| STAGE DIVE AUTHORIZED | `dive` | #0B98D6 |
+| STAGE DIVE AUTHORIZED | `dive` | #0EA5E9 |
 | FAST TRACK PROMOTED | `fast-track` | #D97706 |
 | CORNER OFFICE APPROVED | `corner-office` | #1E40AF |
 | THOUGHT LEADER CERTIFIED | `thought-leader` | #14532D |
@@ -960,7 +960,7 @@ The access sticker is the only strongly coloured element on the badge. Each leve
 | PENDING REVIEW (default) | `pending` | #64748B |
 | Custom text | `custom` | #1E3A5F |
 
-At sticker size the text is large text, so the WCAG AA target is 3:1, and every fill meets it; the two closest are `dive` (3.24:1) and `paper-jam` (3.28:1).
+At sticker size the text is large text, so the WCAG AA target is 3:1. Every fill except `paper-jam` (2.94:1) and `dive` (2.77:1) meets it. Those two stay as they are because the sticker colours are badge art, so their two axe findings are kept in `tests/e2e/a11y-baseline.json` on purpose.
 
 The list of levels lives in `ACCESS_LEVELS` in `public/js/badge-render.js`; a new level needs an entry there, a `.access-badge.<class>` rule in `badge.css`, and a `.card-access-<class>` rule in `app.css`.
 
@@ -1262,6 +1262,7 @@ Places where the shipped code uses a value other than the token above. Nothing h
 | White on `danger-hover` is 3.76:1 | `.btn-danger:hover`, admin confirm hover | keep `danger` on hover and change the border or shadow instead |
 | White on `primary` is 3.82:1; on `primary-hover` 2.58:1 | `.btn-primary` at 16px and the skip link at 14px, both below the 18.66px bold large-text size | darker fill or larger label |
 | `text-disabled` on `surface-base` is 4.44:1 | idle nav links | `text-muted` |
+| White on access fill under 3:1 (kept) | `paper-jam` 2.94:1, `dive` 2.77:1 | none: the sticker colours are badge art; both stay in the axe baseline |
 
 ### Lint notes
 
@@ -1269,5 +1270,5 @@ Places where the shipped code uses a value other than the token above. Nothing h
 
 - Four are false positives from translucent colours, which the linter compares without blending them onto the surface below: the keycap letters on the keycap face, and `accent-blue-hover` text on `accent-blue-tint` in `nav-link-active`, `choice-card-selected` and `department-pill-active`. Blended onto the navy stripe and `surface-base`, both pairs pass.
 - `badge-status-dot` (3.30:1) is a coloured dot, not text; it passes the 3:1 rule for graphics.
-- Seven access stickers (`paper-jam`, `reset`, `gossip`, `overtime`, `trust-fall`, `dive`, `fast-track`) sit below 4.5:1. At 44px Barlow 800 the sticker is large text, where AA asks for 3:1, and all seven meet that.
+- Seven access stickers (`paper-jam`, `reset`, `gossip`, `overtime`, `trust-fall`, `dive`, `fast-track`) sit below 4.5:1. At 44px Barlow 800 the sticker is large text, where AA asks for 3:1; five of them meet that, and `paper-jam` and `dive` do not (kept as badge art, see Access levels).
 - The rest (`nav-link`, `button-primary`, `button-primary-hover`, `skip-link`, `button-danger-hover`) are real shortfalls in the shipped colours and are listed in the table above. The tokens record what the code does; fix the code, then the token.
