@@ -268,7 +268,7 @@ exports[`real server snapshot answers as recorded 1`] = `
     "status": 404,
   },
   {
-    "body": "<html 2978 chars>",
+    "body": "<html 3026 chars>",
     "headers": {
       "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' https://fonts.gstatic.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
       "content-type": "text/html; charset=UTF-8",

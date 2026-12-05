@@ -47,13 +47,15 @@ body.presentation-mode {
 .presentation-waiting-sub {
   font-family: 'JetBrains Mono', monospace;
   font-size: 14px;
-  color: #667788;
-  animation: pulse-dim 2s ease-in-out infinite;
+  color: var(--text-muted);
+  animation: pulse-bright 2s ease-in-out infinite;
 }
 
-@keyframes pulse-dim {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 1; }
+/* Brightens and never dims, so the line reads from across the room at every
+   frame: text-muted is its dimmest colour. */
+@keyframes pulse-bright {
+  0%, 100% { color: var(--text-muted); }
+  50% { color: var(--text-primary); }
 }
 
 /* ─── Band Intro ───────────────────────────────────────── */

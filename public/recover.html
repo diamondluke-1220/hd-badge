@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Badge Recovery — Help Desk LLC.</title>
+  <link rel="stylesheet" href="/css/badge.css">
   <link rel="stylesheet" href="/css/app.css">
   <style>
     .recover-page {
@@ -25,6 +26,11 @@
     .recover-icon {
       font-size: 48px;
       margin-bottom: 16px;
+    }
+    /* On a failed link the warning sign carries the colour; the text stays
+       plain so it reads at full contrast. */
+    .recover-icon-problem {
+      color: var(--warning);
     }
     .recover-title {
       font-family: 'Barlow', sans-serif;
@@ -49,9 +55,6 @@
       color: var(--text-secondary);
       line-height: 1.6;
       margin-bottom: 24px;
-    }
-    .recover-error {
-      color: #DC2626;
     }
     .recover-btn {
       display: inline-block;
@@ -98,13 +101,22 @@
   const token = params.get('token');
   const card = document.getElementById('recoverCard');
 
-  if (!id || !token) {
+  /** Shows that the link did not restore a badge, and what to do next. */
+  function showProblem(title, message) {
     card.innerHTML = `
-      <div class="recover-icon">&#9888;</div>
-      <div class="recover-title">Invalid Link</div>
-      <p class="recover-msg recover-error">This recovery link is missing required parameters.</p>
-      <a href="/" class="recover-btn">Go to Help Desk</a>
+      <div class="recover-icon recover-icon-problem" aria-hidden="true">&#9888;</div>
+      <h1 class="recover-title"></h1>
+      <p class="recover-msg"></p>
+      <a href="/" class="recover-btn">Make a new badge</a>
     `;
+    card.querySelector('.recover-title').textContent = title;
+    card.querySelector('.recover-msg').textContent = message;
+  }
+
+  if (!id || !token) {
+    showProblem('Link incomplete',
+      'This link is cut off, so it does not say which badge to bring back. ' +
+      'Open the whole link you were sent, or ask the band at the merch table for a new one.');
     return;
   }
 
@@ -125,19 +137,17 @@
     localStorage.setItem('hd-badge', JSON.stringify({ employeeId: id }));
 
     card.innerHTML = `
-      <div class="recover-icon">&#9989;</div>
-      <div class="recover-title">Badge Recovered</div>
-      <div class="recover-id">${id}</div>
-      <p class="recover-msg">Your badge access has been restored. You can now edit your badge.</p>
+      <div class="recover-icon" aria-hidden="true">&#9989;</div>
+      <h1 class="recover-title">Badge Recovered</h1>
+      <div class="recover-id"></div>
+      <p class="recover-msg">This browser can edit and remove your badge again.</p>
       <a href="/" class="recover-btn">Open Badge Editor</a>
     `;
+    card.querySelector('.recover-id').textContent = id;
   }).catch(() => {
-    card.innerHTML = `
-      <div class="recover-icon">&#9888;</div>
-      <div class="recover-title">Recovery Failed</div>
-      <p class="recover-msg recover-error">This recovery link may have expired. Please contact the Help Desk crew for a new one.</p>
-      <a href="/" class="recover-btn">Go to Help Desk</a>
-    `;
+    showProblem('Link did not work',
+      'This recovery link is old or has been replaced, so your badge was not brought back. ' +
+      'Ask the band at the merch table for a new link, or make a new badge.');
   });
 })();
 </script>
