@@ -148,6 +148,36 @@ test.describe('Editor popover', () => {
     }
   });
 
+  // WCAG AA asks 4.5:1 for the 14px label, at rest and under the pointer,
+  // on the laptop popover and the phone bottom sheet alike.
+  for (const [layout, viewport] of [['laptop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]] as const) {
+    test(`Done text meets 4.5:1 at rest and on hover on a ${layout}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await openEditor(page);
+      await waitForTour(page);
+      await page.locator('#badgePreviewArea .name').click();
+      const done = page.locator('.popover.visible .popover-done');
+      await expect(done).toBeVisible();
+      const contrast = () => done.evaluate(async el => {
+        await Promise.all(el.getAnimations().map(animation => animation.finished));
+        const style = getComputedStyle(el);
+        const channels = (colour: string) => colour.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+        const luminance = (colour: string) => {
+          const [r, g, b] = channels(colour).map(value => {
+            const v = value / 255;
+            return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const [light, dark] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
+        return (light + 0.05) / (dark + 0.05);
+      });
+      expect(await contrast(), 'at rest').toBeGreaterThanOrEqual(4.5);
+      await done.hover();
+      expect(await contrast(), 'on hover').toBeGreaterThanOrEqual(4.5);
+    });
+  }
+
   // The song field sits low on the badge, so on a short window the popover is
   // pushed up to stay on screen; the arrow has to move down with the field.
   for (const [field, selector] of [['name', '.name'], ['song', '.waveform-sticker']]) {
