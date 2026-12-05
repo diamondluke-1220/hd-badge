@@ -68,6 +68,9 @@
   /* Accents */
   --accent-blue: #5B8DEF;
   --accent-blue-hover: #93B4F5;
+  /* Filled blue behind white text: 5.17:1 at rest, 6.70:1 on hover */
+  --accent-blue-fill: #2563EB;
+  --accent-blue-fill-hover: #1D4ED8;
   --accent-gold: #D4A843;
   --accent-green: #22C55E;
   --accent-green-dark: #1B6B2A;
@@ -735,14 +738,14 @@ body:has(.popover.visible) .edit-hint {
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: white;
-  background: var(--accent-blue);
+  background: var(--accent-blue-fill);
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background 0.15s, box-shadow 0.15s;
 }
 .popover-done:hover {
-  background: var(--accent-blue-hover, #4B7FE8);
+  background: var(--accent-blue-fill-hover);
   box-shadow: 0 2px 8px rgba(91,141,239,0.3);
 }
 
@@ -1893,7 +1896,7 @@ body:has(.popover.visible) .edit-hint {
      is always visible regardless of list length. */
   .popover .popover-done {
     border-radius: 0 0 var(--radius-md) var(--radius-md);
-    background: var(--accent-blue);
+    background: var(--accent-blue-fill);
     margin: 12px -12px 0;
     padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
     width: calc(100% + 24px);
