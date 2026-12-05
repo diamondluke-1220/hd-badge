@@ -1,0 +1,53 @@
+{
+  "public/admin.html": {
+    "colour": 18,
+    "font-px": 22
+  },
+  "public/badge-back.html": {
+    "font-px": 4
+  },
+  "public/css/admin.css": {
+    "colour": 62,
+    "font-px": 54
+  },
+  "public/css/app.css": {
+    "colour": 190,
+    "font-px": 128
+  },
+  "public/css/arcade.css": {
+    "font-px": 97
+  },
+  "public/css/badge.css": {
+    "font-px": 18
+  },
+  "public/css/flap-base.css": {
+    "font-px": 5
+  },
+  "public/css/game.css": {
+    "font-px": 133
+  },
+  "public/css/presentation.css": {
+    "colour": 25,
+    "font-px": 6
+  },
+  "public/css/rack.css": {
+    "font-px": 43
+  },
+  "public/css/reviewboard.css": {
+    "font-px": 8
+  },
+  "public/game.html": {
+    "font-px": 8
+  },
+  "public/k-calibration.html": {
+    "font-px": 14
+  },
+  "public/recover.html": {
+    "colour": 3,
+    "font-px": 5
+  },
+  "public/table-tent.html": {
+    "colour": 26,
+    "font-px": 16
+  }
+}

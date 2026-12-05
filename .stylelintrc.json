@@ -1,0 +1,33 @@
+{
+  "plugins": ["./scripts/stylelint/no-raw-colour.js"],
+  "rules": {
+    "hdbadge/no-raw-colour": [true, {
+      "ignoreSelectors": ["/^\\.card\\.card-access-/", "/^#badgePreviewArea\\b/"]
+    }],
+    "declaration-property-unit-disallowed-list": [{
+      "font-size": ["px"],
+      "font": ["px"]
+    }, {
+      "message": "Raw px font size: use a type token from docs/DESIGN.md"
+    }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.html"],
+      "customSyntax": "postcss-html"
+    },
+    {
+      "files": [
+        "public/css/badge.css",
+        "public/css/arcade.css",
+        "public/css/rack.css",
+        "public/css/reviewboard.css",
+        "public/css/flap-base.css",
+        "public/css/game.css",
+        "public/badge-back.html",
+        "public/k-calibration.html"
+      ],
+      "rules": { "hdbadge/no-raw-colour": null }
+    }
+  ]
+}
