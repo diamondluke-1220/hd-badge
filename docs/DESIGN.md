@@ -18,6 +18,8 @@ colors:
   primary-hover: "#5BA3FF"
   accent-blue: "#5B8DEF"
   accent-blue-hover: "#93B4F5"
+  accent-blue-fill: "#2563EB"
+  accent-blue-fill-hover: "#1D4ED8"
   accent-blue-tint: "rgba(91,141,239,0.15)"
   accent-gold: "#D4A843"
   accent-gold-hover: "#E0B84F"
@@ -650,7 +652,13 @@ components:
     rounded: "{rounded.sm}"
     padding: 12px 16px
   popover-done:
-    backgroundColor: "{colors.accent-blue}"
+    backgroundColor: "{colors.accent-blue-fill}"
+    textColor: "{colors.on-dark}"
+    typography: "{typography.button-md}"
+    rounded: "{rounded.sm}"
+    padding: 10px 0px
+  popover-done-hover:
+    backgroundColor: "{colors.accent-blue-fill-hover}"
     textColor: "{colors.on-dark}"
     typography: "{typography.button-md}"
     rounded: "{rounded.sm}"
@@ -890,7 +898,7 @@ The app sits on a near-black charcoal with a faint blue lift at the top of the p
 | `terminal-black` | #0A0A0A | | Boot sequence and terminal boxes |
 | `ticker-black` | #12121A | | Stock ticker bar |
 
-**Blue has two jobs.** `primary` (#2E7DFF, Electric Blue) is the brand blue from the logo and the fill for primary buttons (`.btn-primary`, the admin sign-in button, the skip link, print-queue buttons, the spinner). Its hover is `primary-hover` (#5BA3FF). `accent-blue` (#5B8DEF, Signal Blue) is the interaction colour on dark surfaces: the popover border, hover and selected borders, active nav, input focus. `accent-blue-hover` (#93B4F5) is the light blue for focus outlines and selected text. Selected and active fills are `accent-blue-tint`, `rgba(91,141,239,0.15)`, with 0.08 for hover and 0.25 for an active count chip.
+**Blue has two jobs.** `primary` (#2E7DFF, Electric Blue) is the brand blue from the logo and the fill for primary buttons (`.btn-primary`, the admin sign-in button, the skip link, print-queue buttons, the spinner). Its hover is `primary-hover` (#5BA3FF). `accent-blue` (#5B8DEF, Signal Blue) is the interaction colour on dark surfaces: the popover border, hover and selected borders, active nav, input focus. `accent-blue-hover` (#93B4F5) is the light blue for focus outlines and selected text. White text on a filled blue at button size goes on `accent-blue-fill` (#2563EB, CSS `--accent-blue-fill`, 5.17:1) with `accent-blue-fill-hover` (#1D4ED8, `--accent-blue-fill-hover`, 6.70:1) on hover; the popover Done button uses them. Selected and active fills are `accent-blue-tint`, `rgba(91,141,239,0.15)`, with 0.08 for hover and 0.25 for an active count chip.
 
 **Amber/gold** (`accent-gold`, #D4A843, CSS `--accent-gold`) is the single warm accent: "Generator" in the header, "LLC." in the directory title, the odometer headcount, the incident report, the vote banner, spotlight glow, terminal box glow. Use it for one highlight per view, never for an action button inside the main flow.
 
@@ -1209,24 +1217,23 @@ Places where the shipped code uses a value other than the token above. Nothing h
 
 | Value in code | Where | Suggested token |
 |---|---|---|
-| `#5B8DEF` as a filled button | `.popover-done` (738, 1896), `.wave-btn.active` (788), `.submit-success-share` (1212) | `primary` for filled buttons; keep `accent-blue` for borders and selection |
-| `#4B7FE8` fallback in `var(--accent-blue-hover, #4B7FE8)` | `.popover-done:hover` (745); the variable is always defined, so the fallback never applies | drop the fallback |
-| `#36363F` | `.btn-sm:hover` (821) | `surface-raised` as a custom property |
-| `#e5e7eb` | ticker, terminal, boot values, incident values, donut total (2299, 2337, 2387, 2518, 2620, 2750) | `text-primary` |
-| `#F1F5F9` | division header text, donut count, newest hire, most-requested song (1059, 2781, 2822, 2874) | `text-primary` |
-| `#CBD5E1` | donut legend (2761) | `text-secondary` |
-| `#93C5FD` | stats card label (2799) | `accent-blue-hover` |
-| `#6b7280` | terminal prompt, boot label, `kbd` (2381, 2515, 3058) | `text-disabled` |
-| `#FFC134`, `#F59E0B` | ticker and terminal "new"/warn (2344, 2390); the incident status (2626) | `warning` for warnings, `accent-gold` for highlights |
+| `#5B8DEF` as a filled button | `.wave-btn.active` (791), `.submit-success-share` (1215) | `accent-blue-fill` for filled buttons with white text; keep `accent-blue` for borders and selection |
+| `#36363F` | `.btn-sm:hover` (824) | `surface-raised` as a custom property |
+| `#e5e7eb` | ticker, terminal, boot values, incident values, donut total (2302, 2340, 2390, 2521, 2623, 2753) | `text-primary` |
+| `#F1F5F9` | division header text, donut count, newest hire, most-requested song (1062, 2784, 2825, 2877) | `text-primary` |
+| `#CBD5E1` | donut legend (2764) | `text-secondary` |
+| `#93C5FD` | stats card label (2802) | `accent-blue-hover` |
+| `#6b7280` | terminal prompt, boot label, `kbd` (2384, 2518, 3061) | `text-disabled` |
+| `#FFC134`, `#F59E0B` | ticker and terminal "new"/warn (2347, 2393); the incident status (2629) | `warning` for warnings, `accent-gold` for highlights |
 | `#22C55E` vs `#16A34A` | badge status dot: set from JS (`public/js/badge-render.js` 124) and in `badge.css` (295) | `badge-status-live` in one place |
 
 ### Typography
 
 | Value in code | Where | Suggested token |
 |---|---|---|
-| 10px text | `.card-meta` (559), `.privacy-label` (1299), `.dept-count` (1546), phone `.dept-filter-btn` (1964), phone `.donut-legend-name` (2075), phone `.stats-card-label` (2095), `.most-requested-sub` (2847), menu `kbd` (3056); `admin.css` table header (253), `.pq-count-badge` (798), phone `.stat-label` (887) | `label-mono` (11px) or `label-ui` (12px) |
+| 10px text | `.card-meta` (562), `.privacy-label` (1302), `.dept-count` (1549), phone `.dept-filter-btn` (1967), phone `.donut-legend-name` (2078), phone `.stats-card-label` (2098), `.most-requested-sub` (2850), menu `kbd` (3059); `admin.css` table header (253), `.pq-count-badge` (798), phone `.stat-label` (887) | `label-mono` (11px) or `label-ui` (12px) |
 | 4px tracking | admin sign-in label (`admin.css` 31, 11px mono), admin header title (`admin.css` 110), directory section heading (1499) | 2px on mono, 3px on Barlow display |
-| 3px tracking on 11px mono | `.privacy-modal-header` (1281) | `label-mono` (1.5px) |
+| 3px tracking on 11px mono | `.privacy-modal-header` (1284) | `label-mono` (1.5px) |
 | Barlow 700 (renders as 800) | popover title and field tag, Done, `.btn`, `.btn-sm`, Join the Org, print FAB, loading text, incident button, custom department subheader, most-requested song, admin sign-in button | declare 800, or ship a 700 face |
 | Inter 600 (renders as 700); Inter 400 body (renders as 500) | nav, cards, option buttons and others; `body` default | declare 500 or 700 |
 | JetBrains Mono 800 (renders as 700) | `.issued-date` (`badge.css` 302), K-layer binary and fine print (`badge.css` 647, 678) | 700 |
@@ -1238,8 +1245,8 @@ Places where the shipped code uses a value other than the token above. Nothing h
 | Value in code | Where | Suggested token |
 |---|---|---|
 | 10px radius | admin stat card, analytics panel, print-queue card (`admin.css` 157, 502, 722) | `md` |
-| 20px radius | `.dept-filter-btn` (1525) | `pill` |
-| 8px radius | skip link bottom corners (2226), print-queue count chip (`admin.css` 800) | `sm` or `pill` |
+| 20px radius | `.dept-filter-btn` (1528) | `pill` |
+| 8px radius | skip link bottom corners (2229), print-queue count chip (`admin.css` 800) | `sm` or `pill` |
 | 4px and 3px radius | admin action buttons (`admin.css` 378), print-queue thumbnail (`admin.css` 731), `kbd` (3059) | `sm` |
 
 ### States and contrast
@@ -1247,13 +1254,12 @@ Places where the shipped code uses a value other than the token above. Nothing h
 | Issue | Where | Suggested fix |
 |---|---|---|
 | No styled `:focus-visible` (browser default ring shows) | `.card`, `.wave-btn`, `.privacy-opt-btn`, `.popover-close`, `.app-nav-link`, `.dept-filter-btn`, `.load-more-btn`, `.view-dropdown-trigger`, `.view-dropdown-item`, `.badge-grid-card`, `.fab-print`, `.submit-success-share`, `.submit-success-download`, `.stats-toggle-btn` | 2px `accent-blue-hover` outline, 2px offset |
-| Focus outline removed with only a faint background | `.popover-nav-arrow` (711), `.vote-banner-cta` (3184), `.vote-banner-close` (3204) | add the outline back |
+| Focus outline removed with only a faint background | `.popover-nav-arrow` (714), `.vote-banner-cta` (3187), `.vote-banner-close` (3207) | add the outline back |
 | No press state | the same controls as the first row | `scale(0.97)` at 50ms |
 | `transition: all` | 23 rules across `app.css` and `admin.css` | list the properties that change |
 | Native `confirm()` and `prompt()` dialogs | remove-badge confirm (`public/js/app.js` 1685); re-render, render and recovery-link dialogs (`admin.html` 608, 824, 1217) | the styled confirm dialog (`.confirm-overlay`) and a toast or modal with a copy button |
 | White on `danger-hover` is 3.76:1 | `.btn-danger:hover`, admin confirm hover | keep `danger` on hover and change the border or shadow instead |
 | White on `primary` is 3.82:1; on `primary-hover` 2.58:1 | `.btn-primary` at 16px and the skip link at 14px, both below the 18.66px bold large-text size | darker fill or larger label |
-| White on `accent-blue` is 3.23:1 | `.popover-done` at 14px | `primary` fill (still under 4.5:1) or a darker blue |
 | `text-disabled` on `surface-base` is 4.44:1 | idle nav links | `text-muted` |
 | White on access fill under 3:1 | `paper-jam` 2.94:1, `dive` 2.77:1 (sticker text is 44px at print scale, about 18px on screen) | darker fills, checked against the colour-pass print |
 
@@ -1264,4 +1270,4 @@ Places where the shipped code uses a value other than the token above. Nothing h
 - Four are false positives from translucent colours, which the linter compares without blending them onto the surface below: the keycap letters on the keycap face, and `accent-blue-hover` text on `accent-blue-tint` in `nav-link-active`, `choice-card-selected` and `department-pill-active`. Blended onto the navy stripe and `surface-base`, both pairs pass.
 - `badge-status-dot` (3.30:1) is a coloured dot, not text; it passes the 3:1 rule for graphics.
 - Seven access stickers (`paper-jam`, `reset`, `gossip`, `overtime`, `trust-fall`, `dive`, `fast-track`) sit below 4.5:1. At 44px Barlow 800 the sticker is large text, where AA asks for 3:1; five of them meet that, and `paper-jam` and `dive` do not (listed above).
-- The rest (`nav-link`, `button-primary`, `button-primary-hover`, `skip-link`, `button-danger-hover`, `popover-done`) are real shortfalls in the shipped colours and are listed in the table above. The tokens record what the code does; fix the code, then the token.
+- The rest (`nav-link`, `button-primary`, `button-primary-hover`, `skip-link`, `button-danger-hover`) are real shortfalls in the shipped colours and are listed in the table above. The tokens record what the code does; fix the code, then the token.
