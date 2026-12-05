@@ -1117,7 +1117,7 @@ The badge has its own radii at print scale: card 75px (the server masks the PNG 
 
 - **Keycap header** (`.navy-stripe`, `.key`): the signature. Translucent white keys on navy with a hard bottom shadow, spelling the band name. Never replace with a flat wordmark.
 - **Photo frame** (`.photo-frame`): 6px `badge-navy-deep` border, 24px radius, cover-cropped photo. Empty state is light grey-blue.
-- **Access sticker** (`.access-badge.<level>`): white uppercase Barlow 800 on the level colour, pill-shaped, overlapping the photo's bottom edge like a clearance sticker.
+- **Access sticker** (`.access-badge.<level>`): white uppercase Barlow 800 on the level colour, pill-shaped, overlapping the photo's bottom edge like a clearance sticker. Every preset label fits at 44px; a typed-in label (up to 28 characters) too wide for the badge's 956px content column shrinks in 2px steps until the pill fits, never below 24px (`fitAccessSticker()` in `badge-render.js`).
 - **Employee ID strip** (`.employee-id`): rotated mono text beside the photo with the green status dot and issue date.
 - **Waveform** (`.waveform-sticker`): two styles. Barcode (default): square bars, 2px gap, no panel, song name spaced 14px like barcode text. Sticker: mirrored round-capped bars centred on a #FAFAFA panel with a #CCD5DE 2px border.
 - **Caption** (`.badge-caption`): one mono line on a near-opaque white plate near the bottom, a fan-editable deadpan instruction.
@@ -1129,7 +1129,7 @@ The badge has its own radii at print scale: card 75px (the server masks the PNG 
 - **Badge hover**: editable fields get an 8px `rgba(91,141,239,0.5)` outline offset 14px on hover (at badge scale). A one-time `discoverPulse` flashes the same outline over each field on first load.
 - **Edit hint**: mono uppercase line that pulses from `accent-blue` up to `accent-blue-hover` and back at full opacity, so its dimmest frame still reads at 5.25:1; hidden while a popover is open.
 - **Field problem** (`.popover-problem`): one line of Inter 13px in `danger-text` under the field's input, saying what is wrong and what to do ("That title belongs to the band. Pick another one."). The input gets `aria-invalid`. Join opens the popover of the first field with a problem (no name, or a band value the editor or the server refused) instead of showing a toast.
-- **Popover** (`.popover`): `surface-card` with a 4px `accent-blue` border, `md` radius, blue-glow shadow, header with uppercase Barlow title and a 44px close button. Inside: a two-column grid of choice cards, a disclosure for custom text where presets are the expected path, a display-style input with a live character count, Prev/Next with an "X of 7" position, and a full-width Done button.
+- **Popover** (`.popover`): `surface-card` with a 4px `accent-blue` border, `md` radius, blue-glow shadow, header with uppercase Barlow title and a 44px close button. Inside: a two-column grid of choice cards, a disclosure for custom text where presets are the expected path, a display-style input with a live character count, Prev/Next with an "X of 7" position (`label-mono`, 11px), and a full-width Done button. Back and Next carry accessible names that start with their visible words ("Back to the previous field", "Next field"). The arrow on the badge side stays level with the field's centre, also when the popover is moved up or down to stay on screen (`--arrow-y`, set by `positionPopover()`), and keeps 22px clear of the rounded corners.
 - **Choice card** (`.card`): `surface-base`, 2px `border`, uppercase Inter 600 12px. Hover: `accent-blue` border on a 0.08 tint. Selected: `accent-blue` border, 0.15 tint, `accent-blue-hover` text and a check mark in the corner, so selection never relies on colour alone.
 - **Buttons**: `.btn` (large, `md` radius, uppercase Barlow 16px, 2px tracking) in `-primary`, `-secondary`, `-danger` and `-ghost`; `.btn-sm` for compact actions. Pill buttons (`.fab-*`) are reserved for the main editor actions.
 
@@ -1141,6 +1141,8 @@ The badge has its own radii at print scale: card 75px (the server masks the PNG 
 - **Find my badge** (`.find-own-btn`): an outline pill under the department filter, shown only to a visitor with a badge saved in this browser. It scrolls their card to the middle of the screen and flashes its frame three times; when the card is not on the loaded page it opens the badge instead.
 - **Skeleton loading**: placeholder cards with a shimmer from #2A2A32 to #3A3A44, shown while the directory loads.
 - **Stock ticker**: fixed 36px bar at the bottom, mono 13px, scrolling company "news" with green up arrows, blue labels and gold "new" items; pauses on hover.
+- **Header nav**: link labels never wrap (`white-space: nowrap`); when the header is too narrow, whole links and the saved-badge pill move to a new row.
+- **Arcade roster names** (`.arcade-slot-name`): 11px at every width, the chrome floor, ending in an ellipsis when the name is wider than its slot.
 - **View menu**: a dropdown with each view's icon, label, short description and keyboard key. Beside it, in every view but Grid, a **Back to badge** link (`view-back-link`) leads to the editor, because the themed views hide the header nav.
 
 ### Feedback and system screens
@@ -1207,25 +1209,24 @@ Places where the shipped code uses a value other than the token above. Nothing h
 
 | Value in code | Where | Suggested token |
 |---|---|---|
-| `#5B8DEF` as a filled button | `.popover-done` (735, 1894), `.wave-btn.active` (785), `.submit-success-share` (1209) | `primary` for filled buttons; keep `accent-blue` for borders and selection |
-| `#5B8DEF`, `#2A2A32` literals | popover arrows (386, 396, 407, 417) | `var(--accent-blue)`, `var(--surface-card)` |
-| `#4B7FE8` fallback in `var(--accent-blue-hover, #4B7FE8)` | `.popover-done:hover` (742); the variable is always defined, so the fallback never applies | drop the fallback |
-| `#36363F` | `.btn-sm:hover` (818) | `surface-raised` as a custom property |
-| `#e5e7eb` | ticker, terminal, boot values, incident values, donut total (2297, 2335, 2385, 2516, 2618, 2748) | `text-primary` |
-| `#F1F5F9` | division header text, donut count, newest hire, most-requested song (1056, 2779, 2820, 2872) | `text-primary` |
-| `#CBD5E1` | donut legend (2759) | `text-secondary` |
-| `#93C5FD` | stats card label (2797) | `accent-blue-hover` |
-| `#6b7280` | terminal prompt, boot label, `kbd` (2379, 2513, 3056) | `text-disabled` |
-| `#FFC134`, `#F59E0B` | ticker and terminal "new"/warn (2342, 2388); the incident status (2624) | `warning` for warnings, `accent-gold` for highlights |
+| `#5B8DEF` as a filled button | `.popover-done` (738, 1896), `.wave-btn.active` (788), `.submit-success-share` (1212) | `primary` for filled buttons; keep `accent-blue` for borders and selection |
+| `#4B7FE8` fallback in `var(--accent-blue-hover, #4B7FE8)` | `.popover-done:hover` (745); the variable is always defined, so the fallback never applies | drop the fallback |
+| `#36363F` | `.btn-sm:hover` (821) | `surface-raised` as a custom property |
+| `#e5e7eb` | ticker, terminal, boot values, incident values, donut total (2299, 2337, 2387, 2518, 2620, 2750) | `text-primary` |
+| `#F1F5F9` | division header text, donut count, newest hire, most-requested song (1059, 2781, 2822, 2874) | `text-primary` |
+| `#CBD5E1` | donut legend (2761) | `text-secondary` |
+| `#93C5FD` | stats card label (2799) | `accent-blue-hover` |
+| `#6b7280` | terminal prompt, boot label, `kbd` (2381, 2515, 3058) | `text-disabled` |
+| `#FFC134`, `#F59E0B` | ticker and terminal "new"/warn (2344, 2390); the incident status (2626) | `warning` for warnings, `accent-gold` for highlights |
 | `#22C55E` vs `#16A34A` | badge status dot: set from JS (`public/js/badge-render.js` 124) and in `badge.css` (295) | `badge-status-live` in one place |
 
 ### Typography
 
 | Value in code | Where | Suggested token |
 |---|---|---|
-| 10px text | `.card-meta` (556), `.popover-nav-position` (716), `.privacy-label` (1296), `.dept-count` (1543), phone `.dept-filter-btn` (1962), phone `.donut-legend-name` (2073), phone `.stats-card-label` (2093), `.most-requested-sub` (2845), menu `kbd` (3054); `admin.css` table header (253), `.pq-count-badge` (798), phone `.stat-label` (887) | `label-mono` (11px) or `label-ui` (12px) |
+| 10px text | `.card-meta` (559), `.privacy-label` (1299), `.dept-count` (1546), phone `.dept-filter-btn` (1964), phone `.donut-legend-name` (2075), phone `.stats-card-label` (2095), `.most-requested-sub` (2847), menu `kbd` (3056); `admin.css` table header (253), `.pq-count-badge` (798), phone `.stat-label` (887) | `label-mono` (11px) or `label-ui` (12px) |
 | 4px tracking | admin sign-in label (`admin.css` 31, 11px mono), admin header title (`admin.css` 110), directory section heading (1499) | 2px on mono, 3px on Barlow display |
-| 3px tracking on 11px mono | `.privacy-modal-header` (1278) | `label-mono` (1.5px) |
+| 3px tracking on 11px mono | `.privacy-modal-header` (1281) | `label-mono` (1.5px) |
 | Barlow 700 (renders as 800) | popover title and field tag, Done, `.btn`, `.btn-sm`, Join the Org, print FAB, loading text, incident button, custom department subheader, most-requested song, admin sign-in button | declare 800, or ship a 700 face |
 | Inter 600 (renders as 700); Inter 400 body (renders as 500) | nav, cards, option buttons and others; `body` default | declare 500 or 700 |
 | JetBrains Mono 800 (renders as 700) | `.issued-date` (`badge.css` 302), K-layer binary and fine print (`badge.css` 647, 678) | 700 |
@@ -1237,8 +1238,8 @@ Places where the shipped code uses a value other than the token above. Nothing h
 | Value in code | Where | Suggested token |
 |---|---|---|
 | 10px radius | admin stat card, analytics panel, print-queue card (`admin.css` 157, 502, 722) | `md` |
-| 20px radius | `.dept-filter-btn` (1522) | `pill` |
-| 8px radius | skip link bottom corners (2224), print-queue count chip (`admin.css` 800) | `sm` or `pill` |
+| 20px radius | `.dept-filter-btn` (1525) | `pill` |
+| 8px radius | skip link bottom corners (2226), print-queue count chip (`admin.css` 800) | `sm` or `pill` |
 | 4px and 3px radius | admin action buttons (`admin.css` 378), print-queue thumbnail (`admin.css` 731), `kbd` (3059) | `sm` |
 
 ### States and contrast
@@ -1246,10 +1247,10 @@ Places where the shipped code uses a value other than the token above. Nothing h
 | Issue | Where | Suggested fix |
 |---|---|---|
 | No styled `:focus-visible` (browser default ring shows) | `.card`, `.wave-btn`, `.privacy-opt-btn`, `.popover-close`, `.app-nav-link`, `.dept-filter-btn`, `.load-more-btn`, `.view-dropdown-trigger`, `.view-dropdown-item`, `.badge-grid-card`, `.fab-print`, `.submit-success-share`, `.submit-success-download`, `.stats-toggle-btn` | 2px `accent-blue-hover` outline, 2px offset |
-| Focus outline removed with only a faint background | `.popover-nav-arrow` (708), `.vote-banner-cta` (3182), `.vote-banner-close` (3202) | add the outline back |
+| Focus outline removed with only a faint background | `.popover-nav-arrow` (711), `.vote-banner-cta` (3184), `.vote-banner-close` (3204) | add the outline back |
 | No press state | the same controls as the first row | `scale(0.97)` at 50ms |
 | `transition: all` | 23 rules across `app.css` and `admin.css` | list the properties that change |
-| Native `confirm()` and `prompt()` dialogs | remove-badge confirm (`public/js/app.js` 1674); re-render, render and recovery-link dialogs (`admin.html` 608, 824, 1217) | the styled confirm dialog (`.confirm-overlay`) and a toast or modal with a copy button |
+| Native `confirm()` and `prompt()` dialogs | remove-badge confirm (`public/js/app.js` 1685); re-render, render and recovery-link dialogs (`admin.html` 608, 824, 1217) | the styled confirm dialog (`.confirm-overlay`) and a toast or modal with a copy button |
 | White on `danger-hover` is 3.76:1 | `.btn-danger:hover`, admin confirm hover | keep `danger` on hover and change the border or shadow instead |
 | White on `primary` is 3.82:1; on `primary-hover` 2.58:1 | `.btn-primary` at 16px and the skip link at 14px, both below the 18.66px bold large-text size | darker fill or larger label |
 | White on `accent-blue` is 3.23:1 | `.popover-done` at 14px | `primary` fill (still under 4.5:1) or a darker blue |
