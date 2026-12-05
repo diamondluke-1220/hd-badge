@@ -1,9 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, rmSync, symlinkSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { startTestServer, TEST_ADMIN_TOKEN, type TestServer } from '../helpers/start-test-server';
 
 // Accessibility ratchet. Every visitor-facing page is scanned with axe
 // (WCAG 2.0 and 2.1, levels A and AA) and each violation is keyed
@@ -24,7 +23,6 @@ import { join, resolve } from 'node:path';
 
 const REPO = resolve(import.meta.dirname, '../..');
 const BASELINE_PATH = join(REPO, 'tests/e2e/a11y-baseline.json');
-const ADMIN_TOKEN = 'test-e2e-token';
 const UPDATE = process.env.A11Y_UPDATE === '1';
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
@@ -51,37 +49,10 @@ const SEEDED_RANDOM = `(() => {
   };
 })();`;
 
-let server: ChildProcess;
+let server: TestServer | undefined;
 let baseUrl = '';
-let workDir = '';
 const findings = new Map<string, Finding>();
 const scannedPages = new Set<string>();
-
-/** Starts the real server in a temp working folder and resolves with its URL. */
-async function startServer(): Promise<void> {
-  workDir = mkdtempSync(join(tmpdir(), 'hdbadge-a11y-'));
-  symlinkSync(join(REPO, 'public'), join(workDir, 'public'));
-  server = spawn('bun', [join(REPO, 'tests/helpers/real-server.ts')], {
-    cwd: workDir,
-    env: { ...process.env, HDBADGE_REPO: REPO, ADMIN_TOKEN },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  baseUrl = await new Promise<string>((resolveUrl, reject) => {
-    let seen = '';
-    const timer = setTimeout(() => reject(new Error(`server did not start:\n${seen}`)), 30_000);
-    const onData = (chunk: Buffer) => {
-      seen += chunk.toString();
-      const match = seen.match(/READY (\d+)/);
-      if (match) {
-        clearTimeout(timer);
-        resolveUrl(`http://127.0.0.1:${match[1]}`);
-      }
-    };
-    server.stdout!.on('data', onData);
-    server.stderr!.on('data', (chunk: Buffer) => { seen += chunk.toString(); });
-    server.on('exit', () => reject(new Error(`server exited early:\n${seen}`)));
-  });
-}
 
 /**
  * Waits until the page has stopped changing: fonts loaded, every finite
@@ -152,12 +123,12 @@ test.beforeEach(async ({ page }) => {
 
 test.beforeAll(async () => {
   test.setTimeout(60_000);
-  await startServer();
+  server = await startTestServer();
+  baseUrl = server.baseUrl;
 });
 
 test.afterAll(() => {
-  server?.kill();
-  if (workDir) rmSync(workDir, { recursive: true, force: true });
+  server?.stop();
 });
 
 test.describe('Accessibility scan', () => {
@@ -196,7 +167,7 @@ test.describe('Accessibility scan', () => {
   }
 
   test('admin dashboard', async ({ page }) => {
-    await page.addInitScript(token => sessionStorage.setItem('admin-token', token), ADMIN_TOKEN);
+    await page.addInitScript(token => sessionStorage.setItem('admin-token', token), TEST_ADMIN_TOKEN);
     await page.goto(`${baseUrl}/admin`);
     await expect(page.locator('table tbody tr').first()).toBeVisible();
     await scan(page, 'admin');
