@@ -1,0 +1,20 @@
+[
+  "color-contrast | directory-grid | .boot-line.visible:nth-child(2) > .boot-label:nth-child(2)",
+  "color-contrast | directory-grid | .boot-line.visible:nth-child(3) > .boot-label:nth-child(2)",
+  "color-contrast | directory-grid | .boot-line.visible:nth-child(4) > .boot-label:nth-child(2)",
+  "color-contrast | editor | #badgePreviewClone > .content > .photo-section > .access-badge.dive",
+  "color-contrast | editor | #badgePreviewClone > .content > .photo-section > .access-badge.paper-jam",
+  "color-contrast | editor | #badgePreviewClone > .content > .photo-section > .photo-frame > .photo-placeholder-text",
+  "color-contrast | presentation | .presentation-waiting-sub",
+  "color-contrast | recover | p",
+  "color-contrast | table-tent | .footer-note",
+  "color-contrast | table-tent | .main-subtitle",
+  "color-contrast | table-tent | .page-label:nth-child(1)",
+  "color-contrast | table-tent | .page-label:nth-child(3)",
+  "color-contrast | table-tent | .sub",
+  "color-contrast | table-tent | .tagline",
+  "select-name | admin | #deptFilter",
+  "select-name | admin | #divisionFilter",
+  "select-name | admin | #photoFilter",
+  "select-name | admin | #statusFilter"
+]

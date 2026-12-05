@@ -92,6 +92,15 @@ Set `ADMIN_TOKEN` to enable the HR Dashboard at `/admin`:
 ADMIN_TOKEN=your-secret-here bun run start
 ```
 
+### Tests
+
+```bash
+bun run test       # API and DB tests
+bun run test:e2e   # Playwright browser tests (starts its own server)
+```
+
+`tests/e2e/a11y.pw.ts` is an accessibility ratchet: it scans every visitor-facing page with axe (WCAG 2.0/2.1 A and AA) and compares the violations with `tests/e2e/a11y-baseline.json`. A violation missing from the baseline fails the run, and so does a baseline entry that no longer occurs. After fixing something, run `A11Y_UPDATE=1 bunx playwright test tests/e2e/a11y.pw.ts` and commit the shorter baseline.
+
 ## Docker
 
 ```bash
