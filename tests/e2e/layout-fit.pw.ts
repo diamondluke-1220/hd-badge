@@ -233,4 +233,51 @@ test.describe('Arcade roster', () => {
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(11);
     });
   }
+
+  test('a full roster at 390px shows five slots per row, all on screen, names readable', async ({ page, request }) => {
+    test.setTimeout(90_000);
+    // A full roster holds 28 fans. Short and long names, so some must be cut.
+    const names = [
+      'Dave', 'Jennifer Lopez', 'Mike Schneider', 'Bob', 'Christopher Nguyen', 'Sam', 'Alexandria Brooks',
+      'Kim Park', 'Mo', 'Elizabeth Warren-Smith', 'Tom Hanks', 'Priya', 'Jo Anne', 'Gregory House',
+      'Ana', 'Maximilian Hoffmann', 'Lu', 'Katie', 'Rob Zombie', 'Stephanie', 'Al',
+      'Wendy Williams', 'Zach', 'Bartholomew', 'Chris', 'Nina Simone', 'Ed', 'Mackenzie',
+    ];
+    for (const name of names) await createFanBadge(request, name);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => localStorage.setItem('hdbadge-boot-seen', String(Date.now())));
+    await page.goto(`${baseUrl}/orgchart`);
+    await page.locator('#viewDropdownBtn').click();
+    await page.locator('.view-dropdown-item[data-mode="arcade"]').click();
+    await expect(page.locator('.arcade-slot')).toHaveCount(28, { timeout: 15_000 });
+    await page.evaluate(() => document.fonts.ready);
+
+    const layout = await page.evaluate(() => {
+      const slots = [...document.querySelectorAll<HTMLElement>('.arcade-slot')].map(slot => slot.getBoundingClientRect());
+      const firstRowTop = Math.min(...slots.map(rect => rect.top));
+      const canvas = document.createElement('canvas').getContext('2d')!;
+      // Characters left visible in front of the ellipsis, for each name that is cut.
+      const shownOfCut = [...document.querySelectorAll<HTMLElement>('.arcade-slot-name')].flatMap(name => {
+        if (name.scrollWidth <= name.clientWidth) return [];
+        const style = getComputedStyle(name);
+        canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const text = (name.textContent ?? '').toUpperCase();
+        const room = name.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+          - canvas.measureText('…').width;
+        let shown = 0;
+        while (shown < text.length && canvas.measureText(text.slice(0, shown + 1)).width <= room) shown++;
+        return [shown];
+      });
+      return {
+        firstRow: slots.filter(rect => Math.abs(rect.top - firstRowTop) < 2).length,
+        lowestBottom: Math.max(...slots.map(rect => rect.bottom)),
+        widest: Math.max(...slots.map(rect => rect.right)),
+        shownOfCut,
+      };
+    });
+    expect(layout.firstRow).toBe(5);
+    expect(layout.lowestBottom).toBeLessThanOrEqual(844);
+    expect(layout.widest).toBeLessThanOrEqual(390);
+    expect(Math.min(...layout.shownOfCut, Infinity)).toBeGreaterThanOrEqual(8);
+  });
 });
