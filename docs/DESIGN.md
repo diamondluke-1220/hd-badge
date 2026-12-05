@@ -1150,7 +1150,7 @@ The badge has its own radii at print scale: card 75px (the server masks the PNG 
 - **Skeleton loading**: placeholder cards with a shimmer from #2A2A32 to #3A3A44, shown while the directory loads.
 - **Stock ticker**: fixed 36px bar at the bottom, mono 13px, scrolling company "news" with green up arrows, blue labels and gold "new" items; pauses on hover.
 - **Header nav**: link labels never wrap (`white-space: nowrap`); when the header is too narrow, whole links and the saved-badge pill move to a new row.
-- **Arcade roster names** (`.arcade-slot-name`): 11px at every width, the chrome floor, ending in an ellipsis when the name is wider than its slot.
+- **Arcade roster** (`.arcade-slot`, sized by `_autoSizeGrid()` in `view-arcade.js`): above 767px the slots fill two rows; at 767px and below there are five per row (about 64px wide at 390px), as many rows as the roster needs, scrolling when the screen is too short. Names (`.arcade-slot-name`) are 11px at every width, the chrome floor, ending in an ellipsis when wider than the slot; at 390px a cut name keeps at least eight letters.
 - **View menu**: a dropdown with each view's icon, label, short description and keyboard key. Beside it, in every view but Grid, a **Back to badge** link (`view-back-link`) leads to the editor, because the themed views hide the header nav.
 
 ### Feedback and system screens

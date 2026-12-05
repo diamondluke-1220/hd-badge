@@ -2955,7 +2955,7 @@ body.view-arcade .public-orgchart {
 
 @media (max-width: 767px) {
   .arcade-slot {
-    width: calc((100vw - 32px - 20px) / 6);  /* 6 per row, 8px pad + 5×4px gaps */
+    width: calc((100vw - 48px - 16px) / 5);  /* 5 per row: roster and grid padding 48px, 4 gaps of 4px */
     height: auto;
     aspect-ratio: 0.82;  /* match desktop 120/146 ratio */
   }

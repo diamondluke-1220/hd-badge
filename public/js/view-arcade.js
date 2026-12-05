@@ -4,6 +4,10 @@
 // VS animation is the main presentation focus — Punch-Out inspired choreography.
 
 const ROSTER_SIZE = 28;
+// At or below this viewport width the roster is laid out in PHONE_COLUMNS
+// columns (matches the 767px breakpoint in arcade.css).
+const PHONE_MAX_WIDTH = 767;
+const PHONE_COLUMNS = 5;
 const ROSTER_COOLDOWN = 6; // fights to wait before swapping out a fought badge
 
 window.ArcadeRenderer = {
@@ -382,7 +386,14 @@ window.ArcadeRenderer = {
     const DESIRED_ROWS = 2;
     const targetCols = Math.ceil(badgeCount / DESIRED_ROWS);
 
-    let bestW = Math.floor((rosterWidth - (targetCols - 1) * gap) / targetCols);
+    // On a phone two rows would make every slot the 44px minimum, too narrow
+    // for more than four or five letters of a name. Phones get five columns
+    // instead and as many rows as that takes; the roster scrolls if the
+    // screen is too short for them.
+    const isPhone = window.innerWidth <= PHONE_MAX_WIDTH;
+    const cols = isPhone ? Math.min(PHONE_COLUMNS, badgeCount) : targetCols;
+
+    let bestW = Math.floor((rosterWidth - (cols - 1) * gap) / cols);
     bestW = Math.max(minW, Math.min(maxW, bestW));
     let bestH = Math.round(bestW * aspect);
 
@@ -391,7 +402,7 @@ window.ArcadeRenderer = {
     // AND the natural 2-row layout overflows it, shrink uniformly so
     // both rows fit. Aspect ratio is preserved.
     const SANITY_MIN_HEIGHT = 200;
-    if (rosterHeight > SANITY_MIN_HEIGHT) {
+    if (!isPhone && rosterHeight > SANITY_MIN_HEIGHT) {
       const naturalHeight = DESIRED_ROWS * bestH + (DESIRED_ROWS - 1) * gap;
       if (naturalHeight > rosterHeight) {
         const maxH = Math.floor((rosterHeight - (DESIRED_ROWS - 1) * gap) / DESIRED_ROWS);
