@@ -49,25 +49,8 @@ import { isNameClean, shouldFlag } from '../profanity';
 import { isPresentationActive } from '../presentation';
 import { isVoteBannerActive } from '../vote-banner';
 import { log, errorMessage } from '../logger';
+import { RESERVED_DEPARTMENTS, RESERVED_TITLES, RESERVED_ACCESS_LEVELS, findReservedValue } from '../reserved';
 
-// Band-exclusive values — fans cannot use these (enforced on create)
-const RESERVED_DEPTS = new Set([
-  'TICKET ESCALATION BUREAU',
-  'RIFF SHREDDING DEPARTMENT',
-  'DIVISION OF TEMPO ENFORCEMENT',
-  'DEPT. OF DOWNSTROKE GOVERNANCE',
-  'LOW FREQUENCY OPERATIONS',
-]);
-const RESERVED_TITLES = new Set([
-  'CHIEF ESCALATION OFFICER',
-  'CHIEF STRING TICKLER',
-  'CHIEF IMPACT OFFICER',
-  'PRESIDENT OF MUTES AND STRUMS',
-  'VP OF BOTTOM LINE OPERATIONS',
-]);
-const RESERVED_ACCESS = new Set([
-  'ALL ACCESS',
-]);
 
 interface PublicDeps {
   getClientIp: (c: Context) => string;
@@ -195,17 +178,9 @@ export function registerPublicRoutes(app: Hono, deps: PublicDeps) {
     }
 
     // Block band-exclusive departments, titles, and access levels
-    const deptUpper = department.trim().toUpperCase();
-    const titleUpper = title.trim().toUpperCase();
-    const accessUpper = accessLevel.trim().toUpperCase();
-    if (RESERVED_DEPTS.has(deptUpper)) {
-      return fail(c, 400, 'That department is reserved for executive staff.');
-    }
-    if (RESERVED_TITLES.has(titleUpper)) {
-      return fail(c, 400, 'That title is reserved for executive staff.');
-    }
-    if (RESERVED_ACCESS.has(accessUpper)) {
-      return fail(c, 400, 'ALL ACCESS clearance requires executive authorization.');
+    const reserved = findReservedValue(department, title, accessLevel);
+    if (reserved) {
+      return fail(c, 400, reserved.message, reserved.field);
     }
 
     try {
@@ -437,17 +412,9 @@ export function registerPublicRoutes(app: Hono, deps: PublicDeps) {
       }
     }
 
-    const deptUpper = department.trim().toUpperCase();
-    const titleUpper = title.trim().toUpperCase();
-    const accessUpper = accessLevel.trim().toUpperCase();
-    if (RESERVED_DEPTS.has(deptUpper)) {
-      return fail(c, 400, 'That department is reserved for executive staff.');
-    }
-    if (RESERVED_TITLES.has(titleUpper)) {
-      return fail(c, 400, 'That title is reserved for executive staff.');
-    }
-    if (RESERVED_ACCESS.has(accessUpper)) {
-      return fail(c, 400, 'ALL ACCESS clearance requires executive authorization.');
+    const reserved = findReservedValue(department, title, accessLevel);
+    if (reserved) {
+      return fail(c, 400, reserved.message, reserved.field);
     }
 
     try {
@@ -773,6 +740,20 @@ export function registerPublicRoutes(app: Hono, deps: PublicDeps) {
     // admin-only state. /api/admin/stats still returns the full object.
     const { hiddenCount, flaggedCount, ...publicStats } = getStats();
     return c.json(publicStats);
+  });
+
+  // ─── Reserved Values ─────────────────────────────────────
+  // Public, unauthenticated. The editor reads these on load to refuse a band
+  // department, title or access level while the fan types; the badge routes
+  // refuse the same values from src/reserved.ts.
+
+  app.get('/api/reserved', (c) => {
+    c.header('Cache-Control', 'public, max-age=300');
+    return c.json({
+      departments: RESERVED_DEPARTMENTS,
+      titles: RESERVED_TITLES,
+      accessLevels: RESERVED_ACCESS_LEVELS,
+    });
   });
 
   // ─── Site Config ─────────────────────────────────────────

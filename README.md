@@ -141,6 +141,7 @@ src/
   client-ip.ts       # Client-IP and trusted-proxy rule
   badge-files.ts     # Files stored per badge, removal, orphan sweep
   http.ts            # fail(): the error-response shape
+  reserved.ts        # The band's departments, titles and access level fans cannot use
   types.ts           # Types shared by server, routes and tests
   routes/public.ts   # Public API (badge CRUD, edit, org chart, images)
   routes/admin.ts    # Admin API (management, demo, presentation, export)
@@ -311,6 +312,7 @@ Every route the server registers. `tests/api/readme-routes.test.ts` fails if one
 | `/api/orgchart/stats` | GET | Public | Department counts, newest hire, sparkline |
 | `/api/badges/stream` | GET | Public | SSE live events (new-badge, badge-updated) |
 | `/api/site-config` | GET | Public | Feature switches for the front end (vote banner) |
+| `/api/reserved` | GET | Public | The band's departments, titles and access level, which fans cannot use; the editor refuses them as the fan types |
 | `/api/game/score` | POST | Rate limited | Arcade game score telemetry |
 | `/api/presentation/status` | GET | Public | Presentation state for the big-screen view |
 

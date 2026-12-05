@@ -14,6 +14,7 @@
 - `src/client-ip.ts` — the client-IP and trusted-proxy rule
 - `src/badge-files.ts` — the files stored per badge, removal and the orphan sweep
 - `src/http.ts` — `fail()`, the one error-response shape
+- `src/reserved.ts` — the band's departments, titles and access level; the badge routes refuse them and `GET /api/reserved` gives the editor the same lists
 - `src/db.ts` — SQLite persistence layer (schema, migrations, CRUD)
 - `src/routes/public.ts` — Badge creation, retrieval, org chart API + CORS for game.helpdesk.band
 - `src/routes/admin.ts` — HR dashboard, analytics, demo/presentation modes
